@@ -17,7 +17,7 @@ using static MvCamCtrl.NET.MyCamera;
 namespace TrayScanStandard.Service
 {
     /// <summary>
-    /// 相机服务，负责管理相机连接和状态监控
+    /// 扫描相机服务，负责管理相机连接和状态监控
     /// </summary>
     /// <param name="mediator"></param>
     /// <param name="logger"></param>

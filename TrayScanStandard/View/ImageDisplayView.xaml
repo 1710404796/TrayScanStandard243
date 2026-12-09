@@ -12,119 +12,60 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="50px"></RowDefinition>
-            <RowDefinition Height="50px"></RowDefinition>
-            <RowDefinition Height="{Binding ElementName=zqd, Path=Height}"></RowDefinition>
-            <RowDefinition Height="5*"></RowDefinition>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal">
-            <Button Width="150" 
-                    Margin="5"
-                    Command="{Binding ViewModel.RefreshCommand}">
-                刷新(同步档位数据)
-            </Button>
 
-            <Button Width="150" 
-                    Margin="5"
-                    Foreground="Red"
-                    Command="{Binding ViewModel.ResetCommand}">
-                重置此面板
-            </Button>
-
-            <Border Width="10" 
-                    Margin="10,0,0,3"
-                    BorderThickness="2"
-                    Height="10" 
-                    BorderBrush="Green"/>
-
-            <TextBlock Margin="5,15,0,0"
-                       Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                       正常
-            </TextBlock>
-
-            <!--<CheckBox IsChecked="{Binding ViewModel.Yy280Code}">280亚银标签</CheckBox>-->
-            <!--<Button Width="150" 
-        Margin="5"
-        Command="{Binding ViewModel.ChangeImageCommand}">
-                换图
-            </Button>-->
-
-        </StackPanel>
-        <!--<StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
-            <Border Width="10" 
-                    Margin="10,0,0,0"
-                    BorderThickness="2"
-                    Height="10" BorderBrush="Green"></Border>
-            <TextBlock
-                Margin="5,0,0,0"
-                    Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                
-                
-                正常
-            </TextBlock>
-
-        </StackPanel>-->
-
-
-        <WrapPanel Grid.Row="1" Name="zqd">
-            <StackPanel Margin="5,15,0,0">
-                <TextBlock Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
+        <WrapPanel Grid.Row="0" Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="5,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
                     产品型号：
                 </TextBlock>
-
-                <!--<ComboBox Width="150" 
-                           SelectedItem="{Binding ViewModel.SelectProModel, UpdateSourceTrigger=PropertyChanged}" 
-                           SelectionChanged="Selector_OnSelectionChanged" 
-                           ItemsSource="{Binding ViewModel.ProModels}"> 
-                 
-                 </ComboBox>-->
-            </StackPanel>
-
-            <StackPanel Margin="5">
                 <ComboBox Width="150"
+                          Margin="5"
+                          VerticalAlignment="Center"
                           SelectionChanged="ComboBox_SelectionChanged"
                           SelectedItem="{Binding ViewModel.SelectBatteryInfo}"
                           ItemsSource="{Binding ViewModel.BatteryInfos}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type model:BatteryTypeInfo}">
-                            <TextBlock Text="{Binding TypeName}"></TextBlock>
+                            <TextBlock Text="{Binding TypeName}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-            </StackPanel>
-
-            <StackPanel Margin="5">
-                <!--<TextBlock Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                     扫码: 
-                </TextBlock>-->
-                <Button Width="150"
+                <Button x:Name="DelectBtn"
+                        Width="150"
+                        Margin="5"
                         IsEnabled="{Binding ViewModel.IsFree}"
-                        x:Name="DelectBtn"
                         Click="DelectBtn_Click">
                     扫码
                 </Button>
             </StackPanel>
-
-
-            <!--<StackPanel
-                Margin="5">
-                <TextBlock
-                    Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                    -->
-            <!-- 提交: -->
-            <!--
+            <Button Width="150"
+                    Margin="5"
+                    Command="{Binding ViewModel.RefreshCommand}">
+                刷新(同步档位数据)
+            </Button>
+            <Button Width="150"
+                    Margin="5"
+                    Foreground="Red"
+                    Command="{Binding ViewModel.ResetCommand}">
+                重置此面板
+            </Button>
+            <StackPanel Margin="10,0,0,0"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Border Width="10" Height="10" BorderThickness="2" BorderBrush="Green"/>
+                <TextBlock Margin="5,0,0,0"
+                           Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
+                    正常
                 </TextBlock>
-                <Button Width="150" Name="Upload"
-                        IsEnabled="{Binding ViewModel.IsFree}"
-
-                        Command="{Binding ViewModel.UploadDataCommand}">
-                    提交
-                </Button>
-            </StackPanel>-->
-
-
+            </StackPanel>
         </WrapPanel>
-        <Grid Grid.Row="3">
+
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="19*"/>
                 <ColumnDefinition Width="581*"/>

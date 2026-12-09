@@ -100,17 +100,17 @@ namespace TrayScanStandard.ViewModel
         }
 
 
-        //public BatteryTypeInfo? SelectBattery => SelectIdx < 0 ? null : BatteryInfos[SelectIdx];
+        // public BatteryTypeInfo? SelectBattery => SelectIdx < 0 ? null : BatteryInfos[SelectIdx];
 
         [ObservableProperty]
         BarCodeRegionInfo? _selectBarCodeRegionInfo;
 
         // 批量配置边框尺寸的属性
         [ObservableProperty]
-        private int _batchWidth = 600;
+        private int _batchWidth = 300;
 
         [ObservableProperty]
-        private int _batchHeight = 600;
+        private int _batchHeight = 300;
 
         // 跟踪是否有未保存的修改
         [ObservableProperty]
@@ -129,6 +129,7 @@ namespace TrayScanStandard.ViewModel
         }
 
         public BatteryTypeInfo[] BatteryInfos { get; set; } = [];
+        
 
         //public HuaRuiBCR HuaRuiBCR
         //{
@@ -210,17 +211,17 @@ namespace TrayScanStandard.ViewModel
                     
                 }
 
-                // 撕烤一下更新
             }
 
             Update();
         }
 
+        /*
         public void UpdateRatio()
         {
             //var s = MainStorage.Saves.ScanRatios[CameraIdx - 1];
             //RatioText = $"{Properties.Resources.NumberOfSuccessfulAttempts}{s.OkCnt},{Properties.Resources.TotalNumberOfTimes}{s.ScanCnt},{Properties.Resources.SuccessRate}{s.OkCnt * 1.0 / s.ScanCnt:P}";
-        }
+        }*/
 
         
         [RelayCommand]
@@ -370,7 +371,6 @@ namespace TrayScanStandard.ViewModel
                 ] 
                 ));
 
-
             data.Match(
                 Right: r =>
                 {
@@ -382,127 +382,11 @@ namespace TrayScanStandard.ViewModel
                 Left: l =>
                 {
 
-                }
+                });
 
-                );
-
-            #region
-            //if (SelectBattery == null)
-            //{
-            //    MessageBox.Show("未选择托盘类型");
-            //    return;
-            //}
-            //CodeReaderDelectResult? res = null;
-            //if (MainStorage.Saves.TestMode)
-            //{
-            //    res = new BCR.Common.CodeReaderDelectResult
-            //    {
-            //        CodeDatas = [new CodeData { Code = "1234567890", rect = [
-            //            new (100, 200),
-            //            new (100, 300),
-            //            new (200, 200),
-            //            new (200, 300),
-            //        ] }],
-            //    };
-            //}
-            //else
-            //{
-            //    HuaRuiBCR.StartStream();
-
-            //    for (int i = 0; i < BcrInfo.Exposure.Count; i++)
-            //    {
-            //        HuaRuiBCR.SetControl(new ExposureControl { ExposureTime = BcrInfo.Exposure[i] });
-
-            //        var singleRes = HuaRuiBCR?.GetOneFrameV2();
-            //        if (res == null)
-            //        {
-            //            res = singleRes;
-            //        }
-            //        else
-            //        {
-            //            res.CodeDatas.AddRange(singleRes.CodeDatas);
-            //            res.Image = singleRes.Image;
-            //        }
-            //    }
-
-            //    HuaRuiBCR.StopStream();
-
-            //    if (res != null)
-            //    {
-            //        res.CodeDatas = res.CodeDatas.DistinctBy(s => s.Code).ToList();
-
-            //    }
-
-
-            //}
-            //if (res == null)
-            //{
-
-            //    MessageBox.Show("failed"); return;
-            //}
-            //var name = $"Data2d/single-{CameraIdx}-{FilenameHelper.FileName}.jpg";
-            //if (!MainStorage.Saves.TestMode)
-            //{
-            //    File.WriteAllBytes(name, res.Image);
-            //    ResultImg = FilenameHelper.AppPath + "/" + name;
-            //}
-
-            //var coderes = ScanUtils.GetCodeChannel(SelectBattery.Regions[CameraIdx - 1], res);
-
-            //for (int i = 0; i < Colors.Length; ++i)
-            //{
-            //    Colors[i] = Brushes.Red;
-            //}
-
-
-            //foreach (var code in coderes)
-            //{
-            //    if (string.IsNullOrEmpty(code.Code))
-            //    {
-            //        //Colors[code.Channel] = Brushes.Red;
-            //    }
-            //    else
-            //    {
-            //        Colors[code.Channel] = Brushes.Green;
-            //        Codes[code.Channel] = code.Code;
-            //    }
-            //}
-
-            // 撕烤一下更新
-
-            #endregion
             Update();
         }
 
-        public void DrawAImage()
-        {
-
-            //if (SelectBattery == null)
-            //{
-            //    MessageBox.Show("未选择托盘类型");
-            //    return;
-            //}
-            //using var ms = new MemoryStream(File.ReadAllBytes(ResultImg));
-            //using var nImage = Image.FromStream(ms);
-            //using var g = Graphics.FromImage(nImage);
-
-            //System.Drawing.Font font = new("Aria", 100);
-            //System.Drawing.Font font1 = new("Aria", 30);
-            //foreach (var region in SelectBattery.Regions[CameraIdx - 1])
-            //{
-            //    var c = Colors[region.ChannelIdx] == Brushes.Red ? Brushes1.Red : Brushes1.Green;
-            //    g.DrawRectangle(new System.Drawing.Pen(c, 10), new System.Drawing.Rectangle(region.Left, region.Top, region.Width, region.Height));
-            //    g.DrawString(region.ChannelIdx.ToString(), font, c, new System.Drawing.Point(region.Left, region.Top + region.Height / 2 - 70));
-
-            //    if (Codes[region.ChannelIdx].Length > 14)
-            //    {
-            //        g.DrawString(Codes[region.ChannelIdx][..14], font1, Brushes1.LightGreen, new System.Drawing.Point(region.Left - 10, region.Top + region.Height + 10));
-            //        g.DrawString(Codes[region.ChannelIdx][14..], font1, Brushes1.LightGreen, new System.Drawing.Point(region.Left - 10, region.Top + region.Height + 50));
-            //    }
-
-
-            //}
-            //nImage.Save(ResultImg.Replace(".jpg", "-Result.jpg"));
-        }
+       
     }
 }

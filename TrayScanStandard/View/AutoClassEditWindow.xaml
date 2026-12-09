@@ -4,11 +4,9 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TrayScanStandard.View"
-      xmlns:lang="clr-namespace:TrayScanStandard.Properties"
-        mc:Ignorable="d"
-        Loaded="Window_Loaded"
-        
-          xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:lang="clr-namespace:TrayScanStandard.Properties"
+        mc:Ignorable="d" Loaded="Window_Loaded"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
         ui:WindowHelper.UseModernWindowStyle="True"
         Title="权限设定" Width="600">
     <Grid>
@@ -20,9 +18,9 @@
             <local:AutoFormGeneratorControl x:Name="MyForm"/>
         </ScrollViewer>
         <Button 
-    Content="{x:Static lang:Resources.SaveSettings}"
-    Click="Button_Click" Grid.Row="1" HorizontalAlignment="Center">
-
-        </Button>
+            Content="保存设定" 
+            Click="Button_Click" 
+            Grid.Row="1" 
+            HorizontalAlignment="Center"/>
     </Grid>
 </Window>

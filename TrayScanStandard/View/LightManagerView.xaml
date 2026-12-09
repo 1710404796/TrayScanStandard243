@@ -4,274 +4,173 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:TrayScanStandard.View"
-      xmlns:vm="clr-namespace:TrayScanStandard.ViewModel"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=local:LightManagerView}"
       d:DesignHeight="550" d:DesignWidth="800"
       Title="光源管理器">
+    <Page.Resources>
+        <Style x:Key="LightFieldLabel" TargetType="Label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+    </Page.Resources>
 
     <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="96"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <!-- 标题 -->
-        <Border Grid.Row="0" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" CornerRadius="5" Padding="10">
-            <TextBlock Text="光源管理配置" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
-        </Border>
-        <!-- 表格 -->
-        <Border Grid.Row="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}" BorderThickness="1" Margin="0,15,0,0" CornerRadius="3">
-            <DataGrid ItemsSource="{Binding ViewModel.LightInfos}"
-                    SelectedItem="{Binding ViewModel.SelectedLightInfo}"
-                    AutoGenerateColumns="False" 
-                    CanUserAddRows="False"
-                    IsReadOnly="True" 
-                    SelectionMode="Single"
-                    Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-                    BorderThickness="0"
-                    GridLinesVisibility="All"
-                    HeadersVisibility="Column">
-                <DataGrid.Resources>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumBrush}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
-                        <Setter Property="Padding" Value="10,5"/>
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                    </Style>
-                    <Style TargetType="DataGridRow">
-                        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"/>
-                    </Style>
-                </DataGrid.Resources>
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="COM 端口" Binding="{Binding Com}" Width="*"/>
-                    <DataGridTextColumn Header="光源值 (逗号分隔)" Binding="{Binding ValuesString}" Width="2*"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
-        <!-- 错误信息 -->
-        <TextBlock Grid.Row="2" 
-                 Text="{Binding ErrorMessage}" 
-                 Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" 
-                 Margin="0,10,0,0" 
-                 FontSize="12"
-                 TextWrapping="Wrap">
-            <TextBlock.Visibility>
-                <Binding Path="ErrorMessage">
-                    <Binding.Converter>
-                        <BooleanToVisibilityConverter />
-                    </Binding.Converter>
-                </Binding>
-            </TextBlock.Visibility>
+
+        <TextBlock Text="光源管理配置"
+                   Margin="0,0,0,12"
+                   FontSize="20"
+                   FontWeight="SemiBold"/>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding ViewModel.LightInfos}"
+                  SelectedItem="{Binding ViewModel.SelectedLightInfo}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="光源类型" Binding="{Binding Type}" Width="*"/>
+                <DataGridTextColumn Header="COM 端口" Binding="{Binding Com}" Width="*"/>
+                <DataGridTextColumn Header="光源值" Binding="{Binding ValuesString}" Width="2*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="2"
+                   Text="{Binding ViewModel.ErrorMessage}"
+                   Foreground="{DynamicResource ErrorBrush}"
+                   Margin="0,10,0,0"
+                   TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ViewModel.ErrorMessage}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
         </TextBlock>
-        <!-- 操作区域统一布局 - 使用统一的界面风格和对齐方式 -->
-        <Grid Grid.Row="3" Margin="0,10,0,0">
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 添加光源区域 -->
-            <GroupBox Grid.Column="0" Header="添加新光源" Margin="0,0,5,0" Padding="12">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <!-- 光源选择 -->
-                    <TextBlock Grid.Row="0" Grid.Column="0"
-                               Text="光源选择:" 
-                               VerticalAlignment="Center" 
-                               Margin="0,0,10,0"
-                               HorizontalAlignment="Left"/>
-
-                    <!-- COM 端口选择 -->
-                    <TextBlock Grid.Row="0" Grid.Column="1" 
-                               Text="COM 端口:" 
-                               VerticalAlignment="Center" 
-                               Margin="130,0,10,0"
-                               HorizontalAlignment="Left"/>
-
-                    <Grid Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+            <Border Style="{StaticResource DashboardCard}" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="添加光源" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0" 
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Label Content="光源类型" Target="{Binding ElementName=NewTypeBox}"
+                               Style="{StaticResource LightFieldLabel}"/>
+                        <ComboBox x:Name="NewTypeBox" Grid.Column="1"
                                   ItemsSource="{Binding ViewModel.LightTypes}"
-                                  SelectedItem="{Binding ViewModel.LightManagerType}"
-                                  IsEditable="False" 
-                                  Width="120"
-                                  Padding="5,5" 
-                                  Margin="0,0,0,0" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Column="0" 
-                                  ItemsSource="{Binding ViewModel.AvailableComPorts}" 
-                                  SelectedItem="{Binding ViewModel.NewComPort}"
-                                  IsEditable="True" 
-                                  Padding="5,5" 
-                                  Margin="200,0,5,0"/>
-                        <Button Grid.Column="1" 
-                                Content="刷新" 
-                                Command="{Binding ViewModel.RefreshAvailableComPortsCommand}"
-                                Padding="10,5" 
-                                Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}" 
-                                Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" 
-                                BorderThickness="0">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="3"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
+                                  SelectedItem="{Binding ViewModel.NewLightType}"
+                                  VerticalContentAlignment="Center"/>
+
+                        <Label Grid.Row="1" Content="COM 端口" Target="{Binding ElementName=NewPortBox}"
+                               Margin="0,8,12,0"
+                               Style="{StaticResource LightFieldLabel}"/>
+                        <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="刷新" Margin="8,0,0,0"
+                                    Command="{Binding ViewModel.RefreshAvailableComPortsCommand}"/>
+                            <ComboBox x:Name="NewPortBox"
+                                      ItemsSource="{Binding ViewModel.AvailableComPorts}"
+                                      Text="{Binding ViewModel.NewComPort, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEditable="True"/>
+                        </DockPanel>
+
+                        <Label Grid.Row="2" Content="光源值" Target="{Binding ElementName=NewValuesBox}"
+                               Margin="0,8,12,0"
+                               Style="{StaticResource LightFieldLabel}"/>
+                        <TextBox x:Name="NewValuesBox" Grid.Row="2" Grid.Column="1" Margin="0,8,0,0"
+                                 Text="{Binding ViewModel.NewValuesString, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="多个值用逗号分隔，如 100,120,150"
+                                   Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </Grid>
+                    <Button Content="添加光源" HorizontalAlignment="Right" Margin="0,12,0,0"
+                            Style="{StaticResource AccentButton}"
+                            Command="{Binding ViewModel.AddLightCommand}"/>
+                </StackPanel>
+            </Border>
 
-                    <!-- 光源值输入 -->
-                    <TextBlock Grid.Row="1" Grid.Column="0" 
-                               Text="光源值:" 
-                               VerticalAlignment="Center" 
-                               Margin="0,0,10,0"
-                               HorizontalAlignment="Right"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" 
-                             Text="{Binding ViewModel.NewValuesString, UpdateSourceTrigger=PropertyChanged}" 
-                             Padding="5,5" 
-                             Margin="0,0,0,10"/>
-
-                    <!-- 帮助提示 -->
-                    <TextBlock Grid.Row="1" Grid.Column="1"
-                               Text="使用逗号分隔多个值 (例如: 100,120,150)" 
-                               Foreground="{DynamicResource SystemControlPageTextBaseMediumBrush}"
-                               FontSize="11" 
-                               VerticalAlignment="Bottom" 
-                               Margin="5,0,0,0" 
-                               HorizontalAlignment="Left"
-                               Opacity="0.7"/>
-
-                    <!-- 添加按钮 -->
-                    <Button Grid.Row="2" Grid.Column="1" 
-                            Content="添加光源" 
-                            Command="{Binding ViewModel.AddLightCommand}" 
-                            Padding="15,8" 
-                            Background="{DynamicResource SystemControlHighlightAccentBrush}" 
-                            Foreground="{DynamicResource SystemControlHighlightAltChromeWhiteBrush}" 
-                            BorderThickness="0"
-                            HorizontalAlignment="Right">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="3"/>
+            <Border Grid.Column="2" Style="{StaticResource DashboardCard}" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="修改光源" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ViewModel.SelectedLightInfo}" Value="{x:Null}">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
-                        </Button.Resources>
-                    </Button>
-                </Grid>
-            </GroupBox>
+                        </StackPanel.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-            <!-- 编辑光源区域 -->
-            <GroupBox Grid.Column="1" Header="编辑选中光源" Margin="5,0,0,0" Padding="12">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                            <Label Content="COM 端口" Target="{Binding ElementName=EditPortBox}"
+                                   Style="{StaticResource LightFieldLabel}"/>
+                            <DockPanel Grid.Column="1">
+                                <Button DockPanel.Dock="Right" Content="刷新" Margin="8,0,0,0"
+                                        Command="{Binding ViewModel.RefreshAvailableComPortsCommand}"/>
+                                <ComboBox x:Name="EditPortBox"
+                                          ItemsSource="{Binding ViewModel.AvailableComPorts}"
+                                          Text="{Binding ViewModel.EditComPort, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEditable="True"/>
+                            </DockPanel>
 
-                    <!-- COM 端口编辑 -->
-                    <TextBlock Grid.Row="0" Grid.Column="0" 
-                               Text="COM 端口:" 
-                               VerticalAlignment="Center" 
-                               Margin="0,0,10,0"
-                               HorizontalAlignment="Right"/>
-
-                    <Grid Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0" 
-                                  ItemsSource="{Binding ViewModel.AvailableComPorts}" 
-                                  SelectedItem="{Binding ViewModel.EditComPort}"
-                                  Text="{Binding ViewModel.EditComPort, UpdateSourceTrigger=PropertyChanged}"
-                                  IsEditable="True" 
-                                  Padding="5,5" 
-                                  Margin="0,0,5,0"/>
-                        <Button Grid.Column="1" 
-                                Content="刷新" 
-                                Command="{Binding ViewModel.RefreshAvailableComPortsCommand}"
-                                Padding="10,5" 
-                                Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}" 
-                                Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" 
-                                BorderThickness="0">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="3"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
-                    </Grid>
-
-                    <!-- 光源值编辑 -->
-                    <TextBlock Grid.Row="1" Grid.Column="0" 
-                               Text="光源值:" 
-                               VerticalAlignment="Center" 
-                               Margin="0,0,10,0"
-                               HorizontalAlignment="Right"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" 
-                             Text="{Binding ViewModel.EditValuesString, UpdateSourceTrigger=PropertyChanged}" 
-                             Padding="5,5" 
-                             Margin="0,0,0,10"/>
-
-                    <!-- 帮助提示 -->
-                    <TextBlock Grid.Row="1" Grid.Column="1"
-                               Text="使用逗号分隔多个值 (例如: 100,120,150)" 
-                               Foreground="{DynamicResource SystemControlPageTextBaseMediumBrush}"
-                               FontSize="11" 
-                               VerticalAlignment="Bottom" 
-                               Margin="5,0,0,0" 
-                               HorizontalAlignment="Left"
-                               Opacity="0.7"/>
-
-                    <!-- 编辑按钮组 -->
-                    <StackPanel Grid.Row="2" Grid.Column="1" 
-                                Orientation="Horizontal" 
-                                HorizontalAlignment="Right">
-                        <Button Content="保存修改" 
-                                Command="{Binding ViewModel.EditLightCommand}" 
-                                Padding="15,8" 
-                                Background="{DynamicResource SystemControlHighlightAccentBrush}" 
-                                Foreground="{DynamicResource SystemControlHighlightAltChromeWhiteBrush}" 
-                                BorderThickness="0"
-                                Margin="0,0,10,0">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="3"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
-
-                        <Button Content="删除光源" 
-                                Command="{Binding ViewModel.DeleteLightCommand}" 
-                                Padding="15,8" 
-                                Background="{DynamicResource SystemControlErrorTextForegroundBrush}" 
-                                Foreground="{DynamicResource SystemControlHighlightAltChromeWhiteBrush}" 
-                                BorderThickness="0">
-                            <Button.Resources>
-                                <Style TargetType="Border">
-                                    <Setter Property="CornerRadius" Value="3"/>
-                                </Style>
-                            </Button.Resources>
-                        </Button>
+                            <Label Grid.Row="1" Content="光源值" Target="{Binding ElementName=EditValuesBox}"
+                                   Margin="0,8,12,0"
+                                   Style="{StaticResource LightFieldLabel}"/>
+                            <TextBox x:Name="EditValuesBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
+                                     Text="{Binding ViewModel.EditValuesString, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="多个值用逗号分隔，如 100,120,150"
+                                       Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button Content="删除光源" Margin="0,0,8,0" Foreground="{DynamicResource ErrorBrush}"
+                                    Command="{Binding ViewModel.DeleteLightCommand}"/>
+                            <Button Content="保存修改" Style="{StaticResource AccentButton}"
+                                    Command="{Binding ViewModel.EditLightCommand}"/>
+                        </StackPanel>
                     </StackPanel>
-                </Grid>
-            </GroupBox>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Page>

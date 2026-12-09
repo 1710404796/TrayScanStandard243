@@ -17,6 +17,7 @@ using TrayScanStandard.Attritubes;
 using TrayScanStandard.Mediator.Queries;
 using TrayScanStandard.View;
 using TrayScanStandard.View.CZPallet;
+using TrayScanStandard.Utils;
 using TrayScanStandard.ViewModel;
 using VMWebAIClient;
 
@@ -37,13 +38,74 @@ namespace TrayScanStandard
         {
             // 读盘恢复配置，没有文件就用默认配置
             MainStorage.SaveManager.Load();
-
+            ThemeService.Apply(MainStorage.Saves.Theme);
+            MainStorage.Saves.Theme = ThemeService.CurrentTheme;
             ChangeLanguage();
-
             DataContext = this;
             ViewModel = App.GetService<MainViewModel>();
             VMClient = App.GetService<IVMWebAIClient>();
             InitializeComponent();
+            UpdateThemeButton();
+        }
+
+        private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            ThemeService.Apply(ThemeService.GetNextTheme());
+            MainStorage.Saves.Theme = ThemeService.CurrentTheme;
+            MainStorage.SaveManager.Save();
+            UpdateThemeButton();
+        }
+
+        private void UpdateThemeButton()
+        {
+            if (ThemeToggleButton == null)
+            {
+                return;
+            }
+
+            ThemeToggleIcon.Text = ThemeService.CurrentTheme == ThemeService.LightBlue
+                ? "\uE708"
+                : "\uE706";
+            ThemeToggleButton.ToolTip =
+                $"切换主题（当前：{ThemeService.GetDisplayName(ThemeService.CurrentTheme)}）";
+        }
+
+        private bool _isSidebarCollapsed;
+
+        private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            _isSidebarCollapsed = !_isSidebarCollapsed;
+            ApplySidebarVisualState(_isSidebarCollapsed);
+        }
+
+        private void ApplySidebarVisualState(bool collapsed)
+        {
+            NavigationColumn.Width = new GridLength(collapsed ? 64 : 220);
+            ApplicationTitle.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            NavigationTitle.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            NavigationStack.Margin = collapsed
+                ? new Thickness(5, 42, 5, 58)
+                : new Thickness(10, 42, 10, 58);
+
+            foreach (var menuItem in new[]
+                     {
+                         ScanDisplayBtn,
+                         CameraList,
+                         LightBtn,
+                         ZPALgo,
+                         LogDash,
+                         OperationLogBtn,
+                         Setting
+                     })
+            {
+                menuItem.HorizontalContentAlignment = collapsed
+                    ? HorizontalAlignment.Center
+                    : HorizontalAlignment.Stretch;
+            }
+
+            SidebarToggleGlyph.Text = collapsed ? "\uE76C" : "\uE76B";
+            SidebarToggleLabel.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            SidebarToggleButton.ToolTip = collapsed ? "展开导航" : "收起导航";
         }
 
         private static void ChangeLanguage()
@@ -146,23 +208,103 @@ namespace TrayScanStandard
             }
         }
 
+        /// <summary>
+        /// 电芯条码显示
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void RadioButton_Click(object sender, RoutedEventArgs e)
+        {
+            NageTo<ImageDisplayView>();
+        }
 
+        /// <summary>
+        /// 相机管理界面
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void CameraList_Click(object sender, RoutedEventArgs e)
+        {
+            NageTo<AllBcrListView>();
+        }
+
+        /// <summary>
+        /// 光源管理界面
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void LightBtn_Click(object sender, RoutedEventArgs e)
+        {
+            NageTo<LightManagerView>();
+        }
+
+        /// <summary>
+        /// 扫码日志
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ZPALgo_Click(object sender, RoutedEventArgs e)
+        {
+            NageTo<PalletLogView>();
+        }
+
+        /// <summary>
+        /// 日志窗口
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void LogDash_Click(object sender, RoutedEventArgs e)
         {
             NageTo<LogDashBoardView>();
         }
 
-        private void Setting_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// 操作日志
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void OperationLog_Click(object sender, RoutedEventArgs e)
         {
-            NageTo<SettingView>();
-
+            NageTo<OperationLogView>();
         }
 
-        private void PowerManager_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// 程序参数设定
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void Setting_Click(object sender, RoutedEventArgs e)
+        {
+            var mediator = App.GetService<IMediator>();
+            var canConfigureProgram = await mediator.Send(new CheckPowerQuery(PowerEnum.程序参数设定));
+            var canManageBattery = await mediator.Send(new CheckPowerQuery(PowerEnum.电芯种类管理));
+            if (!canConfigureProgram && !canManageBattery)
+            {
+                MessageBox.Show("当前没有权限访问此页面!");
+                DisposeCurrentContent(this);
+                ContentFrame.Content = null;
+                return;
+            }
+
+            var currentSettingsView = ContentFrame.Content as SettingView;
+            var settingsView = currentSettingsView ?? App.GetService<SettingView>();
+            settingsView.ApplyPermissions(canConfigureProgram, canManageBattery);
+            if (currentSettingsView is null)
+            {
+                DisposeCurrentContent(this);
+                ContentFrame.Content = settingsView;
+            }
+        }
+        /// <summary>
+        /// 权限管理
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void UserManagementButton_Click(object sender, RoutedEventArgs e)
         {
             NageTo<UserManagerView>();
-
         }
+
         private void Window_Closed(object sender, EventArgs e)
         {
             // 清理虚拟机资源
@@ -181,8 +323,6 @@ namespace TrayScanStandard
             {
                 return;
             }
-
-
 
             MainStorage.Saves.Lang = SelectLangBox.SelectedIndex;
             MainStorage.SaveManager.Save();
@@ -233,40 +373,6 @@ namespace TrayScanStandard
                 MessageBox.Show("您当前没有权限关闭软件");
             }
         }
-
-        private void StationView_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<YWStageView>();
-
-        }
-
-        private void LightBtn_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<LightManagerView>();
-
-        }
-
-        private void CameraList_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<AllBcrListView>();
-
-        }
-
-        private void BatteryManager_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<BatteryManager>();
-
-        }
-
-        private void ZPALgo_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<PalletLogView>();
-        }
-
-        private void RadioButton_Click(object sender, RoutedEventArgs e)
-        {
-            NageTo<ImageDisplayView>();
-
-        }
+        
     }
 }

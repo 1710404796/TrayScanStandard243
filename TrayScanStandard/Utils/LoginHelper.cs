@@ -1,13 +1,11 @@
 ﻿using MediatR;
-using TrayScanStandard;
 using TrayScanStandard.Mediator.Commands;
-using TrayScanStandard.View;
 
 namespace TrayScanStandard.Utils
 {
     public class LoginHelper
     {
-        static string[] powerType = ["操作员", "技师", "me技术员", "ME工程师", "系统管理员", "admin"];
+        static string[] powerType = ["操作员", "ME工程师", "系统管理员", "admin"];
         public static int GetPowerId(string id)
         {
             return System.Array.IndexOf(powerType, id) + 1;
@@ -22,22 +20,14 @@ namespace TrayScanStandard.Utils
         {
             return GetPowerName(int.Parse(id));
         }
-        public static async Task Login()
+        public static Task<bool> Login(string rfid)
         {
-            var mediator = App.GetService<IMediator>();
-            var rfid = new RFIDInput();
-            rfid.ShowDialog();
-            if (rfid.DialogResult != true)
+            if (string.IsNullOrWhiteSpace(rfid))
             {
-                return;
+                return Task.FromResult(false);
             }
 
-            var aa = await mediator.Send(new LoginCommand(rfid.RFID));
-            if (aa)
-            {
-                MainWindow.NageTo<LogDashBoardView>();
-            }
-            Console.WriteLine(aa);
+            return App.GetService<IMediator>().Send(new LoginCommand(rfid.Trim()));
         }
     }
 }

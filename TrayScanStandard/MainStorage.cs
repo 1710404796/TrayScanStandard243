@@ -26,6 +26,9 @@ namespace TrayScanStandard
         public static int[] DefaultExp = [7500, 15000, 22500, 30000];
         public static PowerEnum[] PowerEnums => Enum.GetValues<PowerEnum>().ToArray();
         public static RoleEnum[] RoleEnums => Enum.GetValues<RoleEnum>().SkipLast(1).ToArray();
+        /// <summary>
+        /// 电芯类型
+        /// </summary>
         public static BatteryTypeInfo? SelectBattery { get; set; }
         public static IEnumerable<LightCST> CST { get; set; } = [];
 

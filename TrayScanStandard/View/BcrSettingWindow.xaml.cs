@@ -1,5 +1,4 @@
-﻿// filepath: d:\wcsrepo\TrayScanStandard\TrayScanStandard\TrayScanStandard\View\BcrSettingWindow.xaml.cs
-using MediatR;
+﻿using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -136,18 +135,33 @@ namespace TrayScanStandard.View
         {
             try
             {
-                // 手动设置主曝光
-                string exposureLogMessage = $"曝光{string.Join(",", Setting.Exposure)}修改为{ExpPattern.Text}";
-                await mediator.Send(new OperationLogCommand(exposureLogMessage));
-                Setting.Exposure = ExpPattern.Text.Trim().Split('\n').Select(int.Parse).ToArray();
+                var previousExposure = Setting.Exposure.ToArray();
+                var previousBackupExposure = Setting.ExposureBackup.ToArray();
+                var previousAddress = DescribeAddress(Setting.CameraAddresses);
+                var updatedExposure = ParseExposure(ExpPattern.Text);
+                var updatedBackupExposure = ParseExposure(ExpBackupPattern.Text);
 
-                // 处理备份导出设置
-                string backupExposureLogMessage = $"备用曝光{string.Join(",", Setting.ExposureBackup)}修改为{ExpBackupPattern.Text}";
-                await mediator.Send(new OperationLogCommand(backupExposureLogMessage));
-                Setting.ExposureBackup = ExpBackupPattern.Text.Trim().Split('\n').Select(int.Parse).ToArray();
+                Setting.Exposure = updatedExposure;
+                Setting.ExposureBackup = updatedBackupExposure;
 
                 // 处理相机类型和连接值的变化
                 UpdateCameraAddresses();
+
+                var changes = new List<string>();
+                AddArrayChange(changes, "曝光", previousExposure, Setting.Exposure);
+                AddArrayChange(changes, "备用曝光", previousBackupExposure, Setting.ExposureBackup);
+                var updatedAddress = DescribeAddress(Setting.CameraAddresses);
+                if (!string.Equals(previousAddress, updatedAddress, StringComparison.Ordinal))
+                {
+                    changes.Add($"相机连接参数：{previousAddress} -> {updatedAddress}");
+                }
+
+                MainStorage.SaveManager.Save();
+                if (changes.Count > 0)
+                {
+                    await mediator.Send(new OperationLogCommand(
+                        $"修改相机参数：{string.Join("；", changes)}"));
+                }
 
                 DialogResult = true;
                 Close();
@@ -156,6 +170,50 @@ namespace TrayScanStandard.View
             {
                 MessageBox.Show($"有不合法数值，修改失败! 错误信息: {ex.Message}");
             }
+        }
+
+        private static int[] ParseExposure(string text)
+        {
+            return text.Split(
+                    new[] { "\r\n", "\n" },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(int.Parse)
+                .ToArray();
+        }
+
+        private static void AddArrayChange(
+            ICollection<string> changes,
+            string name,
+            IReadOnlyCollection<int> previous,
+            IReadOnlyCollection<int> current)
+        {
+            if (!previous.SequenceEqual(current))
+            {
+                changes.Add($"{name}：[{string.Join(",", previous)}] -> [{string.Join(",", current)}]");
+            }
+        }
+
+        private static string DescribeAddress(CameraAddress address)
+        {
+            return address switch
+            {
+                HKAddress hk => DescribeConnectAddress("HikVision", hk.ConnectAddress),
+                HuaruiAddress huarui => DescribeConnectAddress("Huarui", huarui.ConnectAddress),
+                _ => address.GetType().Name
+            };
+        }
+
+        private static string DescribeConnectAddress(string cameraType, object? connectAddress)
+        {
+            var (connectionType, value) = connectAddress switch
+            {
+                Camera.Fs.Common.Key key => ("Key", key.Value),
+                Camera.Fs.Common.IPAddress ipAddress => ("IP", ipAddress.Value),
+                Camera.Fs.Common.Serial serial => ("Serial", serial.Value),
+                _ => (connectAddress?.GetType().Name ?? "Unknown", string.Empty)
+            };
+
+            return $"{cameraType} / {connectionType}：{value}";
         }
 
         /// <summary>

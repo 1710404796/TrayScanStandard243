@@ -21,7 +21,7 @@ namespace TrayScanStandard.Models
         {
             //_mediator = App.GetService<IMediator>();
             // 想想会不会被覆盖
-            OutsideStationNum = InsideNum = insideNum;
+            // OutsideStationNum = InsideNum = insideNum;
             Name = name;
             int idx = 0;
 
@@ -40,17 +40,6 @@ namespace TrayScanStandard.Models
         }
 
         /// <summary>
-        /// 屏蔽扫码器
-        /// </summary>
-        [JsonIgnore]
-
-        public bool BanBarcodeReader { get; set; } = false;
-        /// <summary> 
-        /// 内部调度号
-        /// </summary>
-        public int InsideNum { get; set; }
-
-        /// <summary>
         /// 托盘通道数
         /// </summary>
         public int ChannelNum { get; set; } = 24;
@@ -60,18 +49,17 @@ namespace TrayScanStandard.Models
 
 
         public ObservableCollection<StationChannel> Channels { get; set; } = new ObservableCollection<StationChannel>(
-            Enumerable.Range(0, 256).Select(s => new StationChannel() { Location = s })
-            );
+            Enumerable.Range(0, 256).Select(s => new StationChannel() { Location = s }));
 
         [ObservableProperty]
         bool _isEnable;
 
-        /// <summary>
-        /// 工位号
-        /// </summary>
+        ///// <summary>
+        ///// 工位号
+        ///// </summary>
 
-        [ObservableProperty]
-        int _outsideStationNum;
+        //[ObservableProperty]
+        //int _outsideStationNum;
 
         [ObservableProperty]
         string _name = string.Empty;
@@ -207,7 +195,7 @@ namespace TrayScanStandard.Models
         /// <returns></returns>
         public bool CheckBatterySerial(string code)
         {
-            if (this is not Pallet) return true;
+            // if (this is not Pallet) return true;
 
             // log 出现不唯一
             var activeChannel = Channels.FirstOrDefault(s => s.Code != StationChannel.DefaultCode);
@@ -225,7 +213,7 @@ namespace TrayScanStandard.Models
         /// <returns></returns>
         public bool CheckBatteryUnique(string code)
         {
-            if (this is not Pallet) return true;
+            // if (this is not Pallet) return true;
             // log 出现不唯一
             string checkcode = code;
             return !Channels.Any(s => s.Code == checkcode);

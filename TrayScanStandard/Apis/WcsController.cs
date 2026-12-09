@@ -24,7 +24,7 @@ namespace TrayScanStandard.Apis
         private const string ERROR = "ERROR";
         private static readonly TimeSpan Rephotograph = TimeSpan.FromSeconds(3);
 
-        [HttpPost("/CaptureImage/{port1}")]
+        [HttpPost("/CaptureImage")]
         public async Task<QRCodeResult> Delect(string port1)
         {
             while (!mainViewModel.IsWcsEnable)
@@ -39,21 +39,19 @@ namespace TrayScanStandard.Apis
             var cancellationToken = HttpContext.RequestAborted;
             var data = await mediator.Send(new DetectCCDCommand(batteryTypeInfo), cancellationToken);
 
-            var decodedCount = data.Match(
-                Right: result => result.Channels.Count(code =>
-                    !string.IsNullOrWhiteSpace(code.Code) && code.Code != ERROR),
-                Left: _ => batteryTypeInfo.Count);
-
-            if (decodedCount < batteryTypeInfo.Count)
-            {
-                logger.LogInformation(
-                    "本次解码数量为 {DecodedCount}/{ExpectedCount}，3秒后重新拍照并上传WCS",
-                    decodedCount,
-                    batteryTypeInfo.Count);
-
-                await Task.Delay(Rephotograph, cancellationToken);
-                data = await mediator.Send(new DetectCCDCommand(batteryTypeInfo), cancellationToken);
-            }
+            //var decodedCount = data.Match(
+            //    Right: result => result.Channels.Count(code =>
+            //        !string.IsNullOrWhiteSpace(code.Code) && code.Code != ERROR),
+            //    Left: _ => batteryTypeInfo.Count);
+            //if (decodedCount < batteryTypeInfo.Count)
+            //{
+            //    logger.LogInformation(
+            //        "本次解码数量为 {DecodedCount}/{ExpectedCount}，3秒后重新拍照并上传WCS",
+            //        decodedCount,
+            //        batteryTypeInfo.Count);
+            //    await Task.Delay(Rephotograph, cancellationToken);
+            //    data = await mediator.Send(new DetectCCDCommand(batteryTypeInfo), cancellationToken);
+            //}
 
             GC.Collect();
             data.IfRight(
@@ -69,13 +67,11 @@ namespace TrayScanStandard.Apis
                         PalletType = Models.CZPallet.PalletType.组盘,
 
                         ChannelCount = batteryTypeInfo.Count,
-                        BatteryInfo
-                            = batteryCodes.Map(s => new BatteryInfo
-                            {
-                                BatteryCode = s,
-                                BatteryLevel = string.IsNullOrEmpty(s) ? Models.BatteryLevel.ERROR : Models.BatteryLevel.OK
-                            })
-                            .ToList()
+                        BatteryInfo = batteryCodes.Map(s => new BatteryInfo
+                        {
+                            BatteryCode = s,
+                            BatteryLevel = string.IsNullOrEmpty(s) ? Models.BatteryLevel.ERROR : Models.BatteryLevel.OK
+                        }).ToList()
 
                     };
                     linxContext.PalletLogs.Add(log);

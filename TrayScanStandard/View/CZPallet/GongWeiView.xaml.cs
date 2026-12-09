@@ -21,7 +21,7 @@ namespace TrayScanStandard.View.CZPallet
             Station = station;
             DataContext = this;
             //ViewModel = App.GetService<GongWeiViewModel>();
-            Title = $"{Properties.Resources.DispatchNumber} ：{Station.InsideNum} {Station.Name} {Properties.Resources.WorkstationNumber}{Station.OutsideStationNum}";
+            // Title = $"{Properties.Resources.DispatchNumber} ：{Station.InsideNum} {Station.Name} {Properties.Resources.WorkstationNumber}{Station.OutsideStationNum}";
             InitializeComponent();
             Pallet1.Station = Station;
 

@@ -4,10 +4,9 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:TrayScanStandard.View"
-      
       d:DataContext="{d:DesignInstance Type=local:BatteryManager}"
       mc:Ignorable="d"
-      Title="BatteryManager" >
+      Title="BatteryManager">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="50"></RowDefinition>
@@ -17,14 +16,14 @@
             <Button Content="添加电池" Command="{Binding ViewModel.AddPalletCommand}"/>
             <Button Content="删除电池" Command="{Binding ViewModel.DeletePalletCommand}"/>
             <Button Content="保存电池" Command="{Binding ViewModel.SavePalletCommand}"/>
-            <TextBlock
+            <!--<TextBlock
                 VerticalAlignment="Center"
                 FontSize="15"
                 Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                 Width="100"
                 Margin="10,0,0,0"
                 >产品型号过滤:</TextBlock>
-            <TextBox Width="100" Height="30" TextChanged="TextBoxBase_OnTextChanged"></TextBox>
+            <TextBox Width="100" Height="30" TextChanged="TextBoxBase_OnTextChanged"></TextBox>-->
         </StackPanel>
         
         <DataGrid Grid.Row="1" 

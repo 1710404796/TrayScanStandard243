@@ -62,8 +62,8 @@ namespace TrayScanStandard.View.CZPallet
         private void SetViewStyle(GongWeiView view, XYLStation xYLStation)
         {
             GongWeiSim.Children.Add(view);
-            _createdViews.Add(view); // Track created views for cleanup
-            
+            _createdViews.Add(view); // 跟踪已创建的视图，以便进行清理。
+
             if (xYLStation != null)
             {
                 if (xYLStation is Pallet p)
@@ -98,13 +98,11 @@ namespace TrayScanStandard.View.CZPallet
             //    PalletViewModel = new PalletViewModel
             //    { Pallet = obj.ViewModel.DiaoDuStage }
             //};
-            MainWindow.NageTo(new StationDetail(
-                obj!.Station
+            //MainWindow.NageTo(new StationDetail(
+            //    obj!.Station
 
-            )
-            );
-
-
+            //)
+            //);
         }
 
         private void ClearAll_Click(object sender, RoutedEventArgs e)
@@ -125,16 +123,16 @@ namespace TrayScanStandard.View.CZPallet
             {
                 if (view != null)
                 {
-                    // Remove event handler to prevent memory leaks
+                    // 移除事件处理程序，以防止内存泄漏
                     view.MouseDown -= View_MouseDown;
-                    
-                    // Dispose PalletView if it implements IDisposable
+
+                    // 如果 PalletView 实现了 IDisposable，则将其释放
                     if (view.Pallet1 is IDisposable disposablePallet)
                     {
                         disposablePallet.Dispose();
                     }
-                    
-                    // Clear bindings
+
+                    // 清除所有绑定
                     BindingOperations.ClearAllBindings(view);
                 }
             }

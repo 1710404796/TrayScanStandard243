@@ -22,6 +22,14 @@ using VMWebAIClient;
 
 namespace TrayScanStandard.Mediator.Handlers
 {
+    /// <summary>
+    /// 检测CCD命令处理程序
+    /// </summary>
+    /// <param name="scanCameraService"></param>
+    /// <param name="logger"></param>
+    /// <param name="mediator"></param>
+    /// <param name="vMWebAIClient"></param>
+    /// <param name="imageDisplayViewModel"></param>
     internal class DetectCCDCommandHander
         (ScanCameraService scanCameraService, 
         ILogger<ScanCameraService> logger, 

@@ -36,10 +36,7 @@ namespace TrayScanStandard.Data.Models
 
         public DateTime ZuPanTime { get; set; } = DateTime.Now;
         public int Column { get; set; }
-        public PalletType PalletType
-        {
-            get; set;
-        } = PalletType.组盘;
+        public PalletType PalletType { get; set; } = PalletType.组盘;
     }
 
     public class BatteryInfo

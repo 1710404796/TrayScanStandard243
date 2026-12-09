@@ -19,11 +19,28 @@ namespace TrayScanStandard.ViewModel.CZPallet
     {
         //public ObservableCollection<PalletLogViewModel> Log { get; set; } = [];
         [ObservableProperty] private ObservableCollection<PalletLogExt> _palletLogs = [];
+        [ObservableProperty] private ObservableCollection<PalletLogExt> _pageLogs = [];
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanGoPrevious))]
+        [NotifyPropertyChangedFor(nameof(CanGoNext))]
+        [NotifyPropertyChangedFor(nameof(PageSummary))]
+        private int _currentPage = 1;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanGoNext))]
+        [NotifyPropertyChangedFor(nameof(PageSummary))]
+        private int _totalPages = 1;
+        [ObservableProperty] private string _pageInput = "1";
+
+        private const int PageSize = 50;
         private IEnumerable<PalletLog> _logs = [];
         public DateTime StartTime { get; set; } = DateTime.Today.AddDays(-30);
         public DateTime EndTime { get; set; } = DateTime.Today.AddDays(1);
 
         public string Code { get; set; } = string.Empty;
+
+        public bool CanGoPrevious => CurrentPage > 1;
+        public bool CanGoNext => CurrentPage < TotalPages;
+        public string PageSummary => $"第 {CurrentPage} / {TotalPages} 页，共 {PalletLogs.Count} 条";
 
 
         public void RefreshContext()
@@ -95,6 +112,54 @@ namespace TrayScanStandard.ViewModel.CZPallet
             PalletLogs = new(
                  afterFilter.Select(s => new PalletLogExt(s))
              );
+            TotalPages = Math.Max(1, (PalletLogs.Count + PageSize - 1) / PageSize);
+            CurrentPage = 1;
+            RefreshPage();
+        }
+
+        [RelayCommand]
+        private void PreviousPage()
+        {
+            if (CanGoPrevious)
+            {
+                CurrentPage--;
+                RefreshPage();
+            }
+        }
+
+        [RelayCommand]
+        private void NextPage()
+        {
+            if (CanGoNext)
+            {
+                CurrentPage++;
+                RefreshPage();
+            }
+        }
+
+        [RelayCommand]
+        private void GoToPage()
+        {
+            if (!int.TryParse(PageInput, out var page) || page < 1 || page > TotalPages)
+            {
+                MessageBox.Show($"请输入 1 到 {TotalPages} 之间的页码。", "页码无效", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            CurrentPage = page;
+            RefreshPage();
+        }
+
+        private void RefreshPage()
+        {
+            PageLogs.Clear();
+            foreach (var log in PalletLogs.Skip((CurrentPage - 1) * PageSize).Take(PageSize))
+            {
+                PageLogs.Add(log);
+            }
+
+            PageInput = CurrentPage.ToString();
+            OnPropertyChanged(nameof(PageSummary));
         }
     }
 }

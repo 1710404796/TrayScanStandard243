@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TrayScanStandard.View.CZPallet"
         mc:Ignorable="d"
-          xmlns:ui="http://schemas.modernwpf.com/2019"
-ui:WindowHelper.UseModernWindowStyle="True"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        ui:WindowHelper.UseModernWindowStyle="True"
         Title="PalletDetailWindow" Height="850" Width="800">
     <Grid>
         <ScrollViewer>

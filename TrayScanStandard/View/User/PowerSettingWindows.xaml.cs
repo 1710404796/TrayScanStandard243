@@ -1,8 +1,10 @@
 ﻿using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using MediatR;
 //using Microsoft.IdentityModel.Logging;
 using TrayScanStandard.Attritubes;
+using TrayScanStandard.Mediator.Commands;
 using XCZZJC2024.Utils;
 
 namespace TrayScanStandard.View.User
@@ -14,15 +16,15 @@ namespace TrayScanStandard.View.User
             InitializeComponent();
         }
 
-
-
         private static readonly RoleEnum[] VisibleRoles = Enum.GetValues<RoleEnum>().SkipLast(1).ToArray();
 
         private readonly Dictionary<PowerEnum, List<CheckBox>> _checkBoxesMap = [];
+        private readonly Dictionary<(PowerEnum Power, RoleEnum Role), bool> _originalValues = [];
         private void PowerSettingWindows_OnLoaded(object sender, RoutedEventArgs e)
         {
             EnsurePowerTable();
             _checkBoxesMap.Clear();
+            _originalValues.Clear();
             PowerPanel.Children.Clear();
 
             PowerPanel.Children.Add(new TextBlock
@@ -62,13 +64,16 @@ namespace TrayScanStandard.View.User
 
                 foreach (var role in VisibleRoles)
                 {
+                    var isAllowed = MainStorage.Saves.PowerTable[power].TryGetValue(role, out var savedValue)
+                        && savedValue;
                     CheckBox checkBox = new()
                     {
-                        IsChecked = MainStorage.Saves.PowerTable[power].TryGetValue(role, out var isChecked) && isChecked,
+                        IsChecked = isAllowed,
                         Content = Utils.Utils.GetRoleName(role),
                         Margin = new Thickness(8, 0, 8, 0)
                     };
 
+                    _originalValues[(power, role)] = isAllowed;
                     _checkBoxesMap[power].Add(checkBox);
                     rolePanel.Children.Add(checkBox);
                 }
@@ -79,20 +84,34 @@ namespace TrayScanStandard.View.User
             }
         }
 
-        private void ButtonBase_OnClick(object sender, RoutedEventArgs e)
+        private async void ButtonBase_OnClick(object sender, RoutedEventArgs e)
         {
             EnsurePowerTable();
+            var changes = new List<string>();
 
             foreach (var keyValuePair in _checkBoxesMap)
             {
                 for (var i = 0; i < keyValuePair.Value.Count; i++)
                 {
-                    MainStorage.Saves.PowerTable[keyValuePair.Key][VisibleRoles[i]] =
-                        keyValuePair.Value[i].IsChecked ?? false;
+                    var role = VisibleRoles[i];
+                    var isAllowed = keyValuePair.Value[i].IsChecked ?? false;
+                    var wasAllowed = _originalValues[(keyValuePair.Key, role)];
+                    if (wasAllowed != isAllowed)
+                    {
+                        changes.Add($"{Utils.Utils.GetPowerName(keyValuePair.Key)} / {Utils.Utils.GetRoleName(role)}："
+                            + $"{(wasAllowed ? "允许" : "禁止")} -> {(isAllowed ? "允许" : "禁止")}");
+                    }
+
+                    MainStorage.Saves.PowerTable[keyValuePair.Key][role] = isAllowed;
                 }
             }
 
             MainStorage.SaveManager.Save();
+            if (changes.Count > 0)
+            {
+                await App.GetService<IMediator>().Send(
+                    new OperationLogCommand($"修改权限配置：{string.Join("；", changes)}"));
+            }
             Close();
         }
 

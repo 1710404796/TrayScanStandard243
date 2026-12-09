@@ -24,37 +24,6 @@ namespace TrayScanStandard.ViewModel.CZPallet
 
         public string SelectName { get; set; } = $"({Properties.Resources.All})";
 
-        public WcsLog SelectLog { get; set; }
-        public string[] Apinames { get; } = [$"({Properties.Resources.All})",
-             "getCellModelAsync",
-        "getCellGradeAsync",
-        "getShopNameAsync",
-        "UpMESCartonDataAsync",
-        "UpMESBoxtDataAsync",
-        "getIDCardCheckAsync",
-        "CheckCartonDataAsync",
-        "CheckMESBoxtDataAsync",
-    ];
-
-        public void AddLog(WcsLog log)
-        {
-            _logs = _logs.Prepend(log);
-            if (IsNowLog(log))
-            {
-                Dispatcher.CurrentDispatcher.Invoke(() => WcsLogs.Insert(0, log));
-            }
-
-        }
-
-        public async Task RefreshContext()
-        {
-            _logs = await context.WcsLogs.AsNoTracking().OrderByDescending(s => s.Id).Take(100).ToListAsync();
-            Search();
-
-
-
-        }
-
         public bool IsNowLog(WcsLog log)
         {
             if (SelectName != $"({Properties.Resources.All})")

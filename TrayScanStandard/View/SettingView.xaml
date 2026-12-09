@@ -8,6 +8,7 @@
       xmlns:lang="clr-namespace:TrayScanStandard.Properties"
       d:DesignHeight="450" d:DesignWidth="800"
       d:DataContext="{d:DesignInstance Type=local:SettingView}"
+      Loaded="SettingView_Loaded"
       Title="SettingView">
     <ScrollViewer>
 
@@ -19,7 +20,7 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="1">
+            <StackPanel x:Name="ProgramSettings" Grid.Column="1">
                 <TextBlock FontSize="15"
                     Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                     Margin="0,15,0,0">
@@ -30,10 +31,9 @@
                     Margin="0,10,0,0" 
                     HorizontalAlignment="Left"
                     x:Name="IPBox"
-                    Text="{Binding ViewModel.Saves.Port, Mode=TwoWay}"
-                ></TextBox>
+                    Text="{Binding ViewModel.Saves.Port, Mode=TwoWay}"/>
 
-                <TextBlock FontSize="15"
+                <!--<TextBlock FontSize="15"
                      Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                      Margin="0,15,0,0">
                      二次端口
@@ -43,54 +43,57 @@
                     Margin="0,10,0,0" 
                     HorizontalAlignment="Left"
                     Text="{Binding ViewModel.Saves.Port1, Mode=TwoWay}"
-                ></TextBox>
+                ></TextBox>-->
 
                 <TextBlock FontSize="15"
-     Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-     Margin="0,15,0,0"
-        >
-     相机个数
+                     Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
+                     Margin="0,15,0,0">
+                    相机个数
                 </TextBlock>
-                <TextBox 
-     Width="200" 
-     Margin="0,10,0,0" 
-     HorizontalAlignment="Left"
-     Text="{Binding ViewModel.Saves.CameraCount, Mode=TwoWay}"
- ></TextBox>
-                <Button 
-                IsEnabled="{Binding ViewModel.CanEditing}"
-                
-                x:Name="SaveButton" 
+                <TextBox x:Name="CameraCountBox"
+                     Width="200" 
+                     Margin="0,10,0,0" 
+                     HorizontalAlignment="Left"
+                     Text="{Binding ViewModel.Saves.CameraCount, Mode=TwoWay}"/>
+
+                <Button IsEnabled="{Binding ViewModel.CanEditing}"
+                    x:Name="SaveButton" 
                     Width="100"
                     Margin="0,20,0,0"
                     Click="SaveButton_Click">保存设定</Button>
             </StackPanel>
 
             <StackPanel Grid.Column="3">
-                <TextBlock
-  Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-  Margin="0,10,0,0" FontSize="15" 
-  >日志清理时间(天)</TextBlock>
-                <TextBox  Margin="0,10,0,0" 
-  Width="200"
-  HorizontalAlignment="Left"
-          Text="{Binding ViewModel.Saves.LogDeleteDay}"></TextBox>
-                <Button Width="100" Margin="0,10,0,0"  
-                        Click="SetPower_Click">权限配置</Button>
+                <StackPanel x:Name="LogAndAccessSettings">
+                    <TextBlock Text="日志清理时间(天)"
+                               Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
+                               Margin="0,10,0,0"
+                               FontSize="15"/>
+                    <TextBox x:Name="LogDeleteDayBox"
+                             Width="200"
+                             Margin="0,10,0,0"
+                             HorizontalAlignment="Left"
+                             Text="{Binding ViewModel.Saves.LogDeleteDay}"/>
+                    <Button Width="200" Margin="0,10,0,0" HorizontalAlignment="Left"
+                            Click="SetPower_Click">权限配置</Button>
+                </StackPanel>
+                <Button x:Name="BatteryManagerButton"
+                        Width="200" Margin="0,10,0,0" HorizontalAlignment="Left"
+                        Content="{x:Static lang:Resources.ManagementOfBatteryCellTypes}"
+                        Click="BatteryManager_Click"/>
                 <!--<Button Width="100" Margin="0,10,0,0"  
         Click="StationSetting_Click">工位配置</Button>-->
-                <CheckBox Margin="0,10,0,0" 
-IsChecked="{Binding ViewModel.Saves.CameraEnable}">
-                    相机是否启用
-                </CheckBox>
-                <CheckBox Margin="0,10,0,0" 
-IsChecked="{Binding ViewModel.Saves.IsAlgoEnable}">
-                    算法是否启用
-                </CheckBox>
-                <CheckBox Margin="0,10,0,0" 
-          IsChecked="{Binding ViewModel.IsBackGround}">
-                    是否有背景
-                </CheckBox>
+                <StackPanel x:Name="FeatureSettings">
+                    <CheckBox Margin="0,10,0,0" IsChecked="{Binding ViewModel.Saves.CameraEnable}">
+                        相机是否启用
+                    </CheckBox>
+                    <CheckBox Margin="0,10,0,0" IsChecked="{Binding ViewModel.Saves.IsAlgoEnable}">
+                        算法是否启用
+                    </CheckBox>
+                    <!--<CheckBox Margin="0,10,0,0" IsChecked="{Binding ViewModel.IsBackGround}">
+                        是否有背景
+                    </CheckBox>-->
+                </StackPanel>
             </StackPanel>
         </Grid>
     </ScrollViewer>

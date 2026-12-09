@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using MediatR;
+using TrayScanStandard.Mediator.Commands;
 using TrayScanStandard.Models;
 using TrayScanStandard.Models.CZPallet; // 已添加至 LightInfo 和 WcsSaves
 
@@ -46,14 +48,17 @@ namespace TrayScanStandard.ViewModel
         private bool _isEditMode = false;                   // 是否处于编辑模式，控制 UI 显示和行为
 
         [ObservableProperty]
-        private LightType _lightManagerType = LightType.Cognex;    // 当前选中的光源类型
+        private LightType _newLightType = LightType.Cognex;
 
         [ObservableProperty]
         private ObservableCollection<LightType> _lightTypes = new ObservableCollection<LightType>();    // 可选光源类型列表
 
+        private readonly IMediator _mediator;
+
         // 根据依赖注入配置进行调整
-        public LightManagerViewModel()
+        public LightManagerViewModel(IMediator mediator)
         {
+            _mediator = mediator;
             LightInfos = new ObservableCollection<LightInfoViewModel>(
                 _wcsSaves.LightInfos.Select(li => new LightInfoViewModel(li))
             );
@@ -88,7 +93,7 @@ namespace TrayScanStandard.ViewModel
         }
 
         [RelayCommand]
-        private void AddLight()
+        private async Task AddLight()
         {
             if (string.IsNullOrWhiteSpace(NewComPort) || string.IsNullOrWhiteSpace(NewValuesString))
             {
@@ -123,7 +128,7 @@ namespace TrayScanStandard.ViewModel
                     return;
                 }
 
-                var newLightInfo = new LightInfo(address, values, LightManagerType);
+                var newLightInfo = new LightInfo(address, values, NewLightType);
                 LightInfos.Add(new LightInfoViewModel(newLightInfo));
 
                 // 清除输入字段
@@ -131,6 +136,8 @@ namespace TrayScanStandard.ViewModel
                 NewValuesString = string.Empty;
                 ErrorMessage = string.Empty;
                 SaveChanges();
+                await _mediator.Send(new OperationLogCommand(
+                    $"新增光源：类型={NewLightType}，COM={address}，光源值={string.Join(",", values)}"));
             }
             catch (FormatException)
             {
@@ -143,18 +150,21 @@ namespace TrayScanStandard.ViewModel
         }        
 
         [RelayCommand(CanExecute = nameof(CanDeleteLight))]
-        private void DeleteLight()
+        private async Task DeleteLight()
         {
             if (SelectedLightInfo != null)
             {
+                var removed = SelectedLightInfo;
                 LightInfos.Remove(SelectedLightInfo);
                 ErrorMessage = string.Empty;
                 SaveChanges(); // 由 CollectionChanged 处理程序调用
+                await _mediator.Send(new OperationLogCommand(
+                    $"删除光源：类型={removed.Type}，COM={removed.Com}，光源值={removed.ValuesString}"));
             }
         }
         
         [RelayCommand(CanExecute = nameof(CanEditLight))]
-        private void EditLight()
+        private async Task EditLight()
         {
             if (SelectedLightInfo == null || string.IsNullOrWhiteSpace(EditComPort) 
                 || string.IsNullOrWhiteSpace(EditValuesString))
@@ -191,21 +201,23 @@ namespace TrayScanStandard.ViewModel
                     return;
                 }
 
+                var previousCom = SelectedLightInfo.Com;
+                var previousValues = SelectedLightInfo.ValuesString;
+
                 // 更新所选项目
                 SelectedLightInfo.Com = address;
                 SelectedLightInfo.Values = values;
-                SelectedLightInfo.Type = LightManagerType; // 兼容无单独编辑UI：用当前下拉类型更新所选光源类型
-                var a = SelectedLightInfo;
-                // 强制刷新更新后的项目用户界面
-                var index = LightInfos.IndexOf(SelectedLightInfo);
-
-                LightInfos.RemoveAt(index);
-                LightInfos.Insert(index, a);
                 
                 IsEditMode = false;
                 ErrorMessage = string.Empty;
 
                 SaveChanges();
+                if (!string.Equals(previousCom, address, StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(previousValues, string.Join(", ", values), StringComparison.Ordinal))
+                {
+                    await _mediator.Send(new OperationLogCommand(
+                        $"修改光源参数：COM {previousCom} -> {address}，光源值 {previousValues} -> {string.Join(", ", values)}"));
+                }
 
             }
             catch (FormatException)
@@ -222,17 +234,12 @@ namespace TrayScanStandard.ViewModel
 
         partial void OnSelectedLightInfoChanged(LightInfoViewModel? value)
         {
+            EditComPort = value?.Com ?? string.Empty;
+            EditValuesString = value?.ValuesString ?? string.Empty;
+
             // 选择发生变化时更新 CanExecute 状态
             DeleteLightCommand.NotifyCanExecuteChanged();
             EditLightCommand.NotifyCanExecuteChanged();
-            
-            if (value != null)
-            {
-                // 加载所选灯光的数值至编辑字段
-                EditComPort = value.Com;
-                EditValuesString = value.ValuesString;
-                LightManagerType = value.Type; // 选择行时同步下拉类型，避免误以为类型未生效
-            }
         }
         
         private void SaveChanges()
@@ -264,6 +271,7 @@ namespace TrayScanStandard.ViewModel
         private string _com;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ValuesString))]
         private int[] _values;
 
         [ObservableProperty]

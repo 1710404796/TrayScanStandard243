@@ -6,10 +6,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TrayScanStandard.Models
 {
+    /*
+     * 电池通道
+     * 1.电池等级
+     * 2.电池条码
+     * 3.电池来自的容器号
+     * 4.电池来自的工位号
+     * 5.电池来自的通道号
+     
     public static class BatteryLevelHelper
     {
-
-        //
         public static bool IsNG(this string code)
             => string.IsNullOrEmpty(code) || code.StartsWith("noread", StringComparison.CurrentCultureIgnoreCase);
 
@@ -56,7 +62,8 @@ namespace TrayScanStandard.Models
             };
         }
         // 这里要实现双方转换
-    }
+    }*/
+
     /// <summary>
     /// 电池状态
     /// </summary>
@@ -128,6 +135,7 @@ namespace TrayScanStandard.Models
         [JsonIgnore]
         public Brush BorderBrush => GetBrush();
 
+        /*
         public string GetFakeCode()
         {
             return $"{Random.Shared.Next(10000000):00000000}{Random.Shared.Next(10000000):00000000}FAKEFAKE";
@@ -138,7 +146,9 @@ namespace TrayScanStandard.Models
             if (BatteryLevel == BatteryLevel.None || Code == DefaultCode) return (byte)BatteryLevel.EMPTY;
 
             return (byte)BatteryLevel;
-        }
+        }*/
+
+
         Brush colorDefault = (Brush)Application.Current.Resources["SystemControlPageTextBaseHighBrush"];
         /// <summary>
         /// 获取等级颜色

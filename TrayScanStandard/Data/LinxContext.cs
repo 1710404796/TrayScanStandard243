@@ -62,6 +62,9 @@ namespace TrayScanStandard.Data
 
                     );
 
+            modelBuilder.Entity<OperationLogRecord>()
+                .HasIndex(log => log.Timestamp);
+
             base.OnModelCreating(modelBuilder);
 
         }
@@ -82,6 +85,7 @@ namespace TrayScanStandard.Data
         /// </summary>
         public DbSet<PalletLog> PalletLogs { get; set; }
         public DbSet<BatteryTypeInfo> BatteryTypeInfos { get; set; }
+        public DbSet<OperationLogRecord> OperationLogs { get; set; }
 
     }
 }

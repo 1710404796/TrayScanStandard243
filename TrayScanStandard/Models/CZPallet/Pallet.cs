@@ -11,7 +11,7 @@ namespace TrayScanStandard.Models.CZPallet
             ChannelNum = 2;
         }
 
-        public int PalletId { get; set; }
+            public int PalletId { get; set; }
         public PalletType Type { get; set; }
 
         public bool CheckCodeRegular(string? code = null)
@@ -22,17 +22,18 @@ namespace TrayScanStandard.Models.CZPallet
             return MainStorage.Saves.PalletTypeRules.Any(s => s.CheckOk(code));
         }
 
-
     }
-    /// <summary>
-    /// 托盘类型
-    /// </summary>
-    public enum PalletType
+
+
+        /// <summary>
+        /// 托盘类型
+        /// </summary>
+        public enum PalletType
     {
-        拆盘,
+        //拆盘,
         组盘,
-        异常口,
-        假电芯盘,
-        筛选,
+        //异常口,
+        //假电芯盘,
+        //筛选,
     }
 }

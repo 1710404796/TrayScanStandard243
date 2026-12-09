@@ -19,35 +19,40 @@
 
         </Grid.RowDefinitions>
 
-        <!--<StackPanel>
-            <Button Width="150">添加一个扫码枪</Button>
-        </StackPanel>-->
+       
         <StackPanel Orientation="Horizontal">
             <TextBlock FontSize="24"
                    Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-                   Text="{x:Static lang:Resources.ScannerInterface}"
-                   ></TextBlock>
-            <Button Width="150" Margin="15,0,0,0" x:Name="AllCapture" Click="AllCapture_Click" Content="{x:Static lang:Resources.ShootAll}"></Button>
+                   Text="扫码器界面"/>
 
-            <!--<Button Width="150" Margin="15,0,0,0" x:Name="ManualStart" Click="ManualStart_Click" Content="{x:Static lang:Resources.ManuallyStartDetection}"></Button>
-            <Button Width="150" Margin="15,0,0,0" x:Name="ManualStop" Click="ManualStop_Click" Content="{x:Static lang:Resources.ManualShutdownDetection}"></Button>-->
+            <Button Width="150" 
+                Margin="15,0,0,0" 
+                x:Name="AllCapture" 
+                Click="AllCapture_Click" 
+                Content="全部拍摄"/>
 
-
-            <!--<Button Width="150" Margin="15,0,0,0" x:Name="DebugCapture" Click="DebugCapture_Click" Content="{x:Static lang:Resources.DebuggingQRCodeScanning}"></Button>-->
-            <!--<TextBox Width="150" Margin="15,0,0,0" Text="{Binding DebugExp}" VerticalContentAlignment="Center"></TextBox>-->
-            <!--<TextBlock FontSize="24" 
-                       Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-                       Text="{x:Static lang:Resources.EnterExposureParameters}"/>-->
+            <!--<Button Width="150" Margin="15,0,0,0" 
+                x:Name="ManualStart" Click="ManualStart_Click" 
+                Content="{x:Static lang:Resources.ManuallyStartDetection}"></Button>
+            <Button Width="150" Margin="15,0,0,0" 
+                x:Name="ManualStop" Click="ManualStop_Click" 
+                Content="{x:Static lang:Resources.ManualShutdownDetection}"></Button>
+            <Button Width="150" Margin="15,0,0,0" 
+                x:Name="DebugCapture" Click="DebugCapture_Click" 
+                Content="{x:Static lang:Resources.DebuggingQRCodeScanning}"></Button>
+            <TextBox Width="150" Margin="15,0,0,0" 
+                Text="{Binding DebugExp}" VerticalContentAlignment="Center"></TextBox>
+            <TextBlock FontSize="24" Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}" 
+                Text="{x:Static lang:Resources.EnterExposureParameters}"/>-->
 
         </StackPanel>
+
         <StackPanel Orientation="Horizontal" Grid.Row="1">
-            <Button  x:Name="Clear" Click="Clear_Click"
-                    Content="{x:Static lang:Resources.ClearDebuggingData}"/>
-            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" x:Name="Ratio" FontSize="24"></TextBlock>
-        </StackPanel>        <ScrollViewer Grid.Row="2">
-            <Canvas x:Name="BcrPanel" Background="Transparent">
-                
-            </Canvas>
+            <Button  x:Name="Clear" Click="Clear_Click" Content="清除调试数据"/>
+            <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" x:Name="Ratio" FontSize="24"/>
+        </StackPanel>        
+        <ScrollViewer Grid.Row="2">
+            <Canvas x:Name="BcrPanel" Background="Transparent"/>
         </ScrollViewer>
     </Grid>
 </Page>

@@ -60,7 +60,6 @@ namespace TrayScanStandard.ViewModel
             await Mediator.Send(new LogOutCommand());
         }
 
-
         public string PlcStatus => PlcIsRunning ? Properties.Resources.Run : Properties.Resources.Stop;
         public SolidColorBrush PlcColor => PlcIsRunning ? Brushes.Green : Brushes.Red;
 

@@ -15,61 +15,82 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="50"></RowDefinition>
             <RowDefinition></RowDefinition>
+            <RowDefinition Height="42"></RowDefinition>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" Margin="5">
             <Button Content="{x:Static lang:Resources.Query}"
- Command="{Binding ViewModel.SearchCommand}"/>
-            <DatePicker SelectedDate="{Binding ViewModel.StartTime}" Margin="10,0,0,0"></DatePicker>
+                    Command="{Binding ViewModel.SearchCommand}"/>
+
+            <DatePicker SelectedDate="{Binding ViewModel.StartTime}" Margin="10,0,0,0"/>
+
             <TextBlock VerticalAlignment="Center" Margin="10,0,0,0"
-               Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-                Text="{x:Static lang:Resources.To}"
-                       
-    ></TextBlock>
-            <DatePicker SelectedDate="{Binding ViewModel.EndTime}" Margin="10,0,0,0"></DatePicker>
+                       Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
+                       Text="{x:Static lang:Resources.To}"/>
+
+            <DatePicker SelectedDate="{Binding ViewModel.EndTime}" Margin="10,0,0,0"/>
 
             <!--<TextBlock VerticalAlignment="Center" Margin="10,0,0,0"
-           Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
-                       
-                Text="{x:Static lang:Resources.TrayBarcode}"
-                       
-></TextBlock>
+                    Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
+                    Text="{x:Static lang:Resources.TrayBarcode}"></TextBlock>
             <TextBox Width="150" Margin="10,0,0,0" Text="{Binding ViewModel.Code}"
-                     VerticalContentAlignment="Center"
-                     
-                     ></TextBox>-->
+                     VerticalContentAlignment="Center"></TextBox>-->
 
             <Button Content="{x:Static lang:Resources.DeriveCVS}" Margin="10,0,0,0"
-Command="{Binding ViewModel.ExportCommand}"/>
-            
-            
+                    Command="{Binding ViewModel.ExportCommand}"/>
+
             <Button Content="导出全部" Margin="10,0,0,0"
-Command="{Binding ViewModel.ExportAllCommand}"/>
+                    Command="{Binding ViewModel.ExportAllCommand}"/>
         </StackPanel>
 
         <DataGrid Grid.Row="1" 
-          CanUserAddRows="False"
-          AutoGenerateColumns="False"
-          ItemsSource="{Binding ViewModel.PalletLogs}"
->
+                  CanUserAddRows="False"
+                  AutoGenerateColumns="False"
+                  ItemsSource="{Binding ViewModel.PageLogs}">
+
             <DataGrid.Columns>
-                <DataGridCheckBoxColumn Header="{x:Static lang:Resources.Check}" Binding="{Binding IsSelect}" IsReadOnly="False"></DataGridCheckBoxColumn>
-                <!--<DataGridTextColumn Header="{x:Static lang:Resources.TrayBarcode}" Binding="{Binding PalletCode}" ></DataGridTextColumn>-->
-                <DataGridTextColumn Header="扫码时间" Binding="{Binding ZuPanTime}" IsReadOnly="True"></DataGridTextColumn>
-                <DataGridTextColumn Header="{x:Static lang:Resources.ChannelCount}" Binding="{Binding ChannelCount}" IsReadOnly="True"></DataGridTextColumn>
-                <DataGridTextColumn Header="识别条码数" Binding="{Binding RealCount}" IsReadOnly="True"></DataGridTextColumn>
-                <!--<DataGridTextColumn Header="托盘信息" Binding="{Binding }" ></DataGridTextColumn>-->
-                <DataGridTemplateColumn Header="{x:Static lang:Resources.TrayInformation}">
+
+                <DataGridCheckBoxColumn Header="勾选" 
+                    Binding="{Binding IsSelect}" IsReadOnly="False"/>
+
+                <DataGridTextColumn Header="扫码时间" 
+                    Binding="{Binding ZuPanTime}" IsReadOnly="True"/>
+
+                <DataGridTextColumn Header="通道数" 
+                    Binding="{Binding ChannelCount}" IsReadOnly="True"/>
+
+                <DataGridTextColumn Header="识别条码数" 
+                    Binding="{Binding RealCount}" IsReadOnly="True"/>
+                <DataGridTemplateColumn Header="托盘信息">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Button Content="{x:Static lang:Resources.TrayContents}"
-                    Tag="{Binding }"  
-                    HorizontalAlignment="Stretch"
-                    Width="Auto"
-                    Click="Button_Click" />
+                                Tag="{Binding }"  
+                                HorizontalAlignment="Stretch"
+                                Width="Auto"
+                                Click="Button_Click"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="5,0">
+            <Button Content="上一页"
+                    Command="{Binding ViewModel.PreviousPageCommand}"
+                    IsEnabled="{Binding ViewModel.CanGoPrevious}" />
+            <TextBlock Text="{Binding ViewModel.PageSummary}"
+                       VerticalAlignment="Center"
+                       Margin="12,0" />
+            <TextBox Width="68"
+                     Text="{Binding ViewModel.PageInput, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalContentAlignment="Center"
+                     KeyDown="PageNumberTextBox_KeyDown" />
+            <Button Content="跳转"
+                    Margin="4,0,8,0"
+                    Command="{Binding ViewModel.GoToPageCommand}" />
+            <Button Content="下一页"
+                    Command="{Binding ViewModel.NextPageCommand}"
+                    IsEnabled="{Binding ViewModel.CanGoNext}" />
+        </StackPanel>
     </Grid>
 </Page>

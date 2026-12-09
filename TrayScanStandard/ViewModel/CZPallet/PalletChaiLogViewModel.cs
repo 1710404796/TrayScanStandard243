@@ -40,11 +40,11 @@ namespace TrayScanStandard.ViewModel.CZPallet
         public string Code { get; set; } = string.Empty;
 
 
-        public void RefreshContext()
-        {
-            _logs = context.PalletLogs.AsNoTracking().OrderByDescending(s => s.Id).Where(s => s.PalletType == PalletType.拆盘 || s.PalletType == PalletType.筛选).Take(100);
-            Search();
-        }
+        //public void RefreshContext()
+        //{
+        //    _logs = context.PalletLogs.AsNoTracking().OrderByDescending(s => s.Id).Where(s => s.PalletType == PalletType.拆盘 || s.PalletType == PalletType.筛选).Take(100);
+        //    Search();
+        //}
 
         public bool IsNowLog(WarningLog log)
         {
@@ -70,24 +70,24 @@ namespace TrayScanStandard.ViewModel.CZPallet
             MessageBox.Show($"export to {fileName}");
 
         }
-        [RelayCommand]
-        public void Search()
-        {
-            lock (context)
-            {
-                _logs = context.PalletLogs.AsNoTracking().Where(s => s.PalletType == PalletType.拆盘 || s.PalletType == PalletType.筛选).OrderByDescending(s => s.Id);
+        //[RelayCommand]
+        //public void Search()
+        //{
+        //    lock (context)
+        //    {
+        //        _logs = context.PalletLogs.AsNoTracking().Where(s => s.PalletType == PalletType.拆盘 || s.PalletType == PalletType.筛选).OrderByDescending(s => s.Id);
 
-            }
-            var afterFilter = _logs.Where(s => s.ZuPanTime >= StartTime && s.ZuPanTime <= EndTime);
+        //    }
+        //    var afterFilter = _logs.Where(s => s.ZuPanTime >= StartTime && s.ZuPanTime <= EndTime);
 
-            if (!string.IsNullOrEmpty(Code))
-            {
-                afterFilter = afterFilter.Where(s => s.PalletCode.Contains(Code, StringComparison.InvariantCultureIgnoreCase));
-            }
+        //    if (!string.IsNullOrEmpty(Code))
+        //    {
+        //        afterFilter = afterFilter.Where(s => s.PalletCode.Contains(Code, StringComparison.InvariantCultureIgnoreCase));
+        //    }
 
-            PalletLogs = new(
-                afterFilter.Take(100).Select(s => new PalletLogExt(s))
-            );
-        }
+        //    PalletLogs = new(
+        //        afterFilter.Take(100).Select(s => new PalletLogExt(s))
+        //    );
+        //}
     }
 }

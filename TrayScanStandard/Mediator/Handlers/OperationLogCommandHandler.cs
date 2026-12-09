@@ -6,28 +6,58 @@ using System.Threading.Tasks;
 using LinxUniverse.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using TrayScanStandard.Data;
+using TrayScanStandard.Data.Models;
 using TrayScanStandard.Mediator.Commands;
+using TrayScanStandard.Service;
 
 namespace TrayScanStandard.Mediator.Handlers
 {
-    internal class OperationLogCommandHandler(ILogger<OperationLogCommand> logger, LinxAuthenticationStateProvider authenticationStateProvider) : IRequestHandler<OperationLogCommand>
+    /// <summary>
+    /// 操作日志命令处理程序
+    /// </summary>
+    /// <param name="logger"></param>
+    /// <param name="authenticationStateProvider"></param>
+    internal class OperationLogCommandHandler(
+        ILogger<OperationLogCommand> logger,
+        LinxAuthenticationStateProvider authenticationStateProvider,
+        OperationLogStore operationLogStore,
+        LinxContext context) : IRequestHandler<OperationLogCommand>
     {
         public async Task Handle(OperationLogCommand request, CancellationToken cancellationToken)
         {
             var user = (await authenticationStateProvider.GetAuthenticationStateAsync()).User;
-            if (user == null)
+            var isAuthenticated = user?.Identity?.IsAuthenticated ?? false;
+            var operatorName = isAuthenticated
+                ? $"{user!.GetUserName()} ({user.GetUserRole()})"
+                : "Unknown";
+
+            try
             {
-                logger.LogWarning("Operator: Unknown Log: {msg}", request.Message);
-                return;
+                context.OperationLogs.Add(new OperationLogRecord
+                {
+                    Timestamp = DateTime.Now,
+                    Operator = operatorName,
+                    Action = request.Message
+                });
+                await context.SaveChangesAsync(cancellationToken);
             }
-            if (user?.Identity?.IsAuthenticated ?? false)
+            catch (Exception exception)
             {
-                logger.LogInformation("Operator: {usr}) Log: {msg}", user.GetUserName() + user.GetUserRole(), request.Message);
+                logger.LogError(exception, "操作日志持久化失败.");
+            }
+
+            operationLogStore.Add(operatorName, request.Message);
+
+            if (isAuthenticated)
+            {
+                logger.LogInformation($"Operator: {operatorName} Log: {request.Message}");
             }
             else
             {
-                logger.LogWarning("Operator: Unknown Log: {msg}", request.Message);
+                logger.LogWarning($"操作员：未知日志: {request.Message}");
             }
         }
     }

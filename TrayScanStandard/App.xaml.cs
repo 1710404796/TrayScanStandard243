@@ -131,7 +131,6 @@ namespace TrayScanStandard
                          services.AddTransient<BatteryManager>();
 
                          services.AddTransient<WCSLogViewModel>();
-                         services.AddTransient<WCSLogView>();
                          
                          services.AddTransient<LightManagerView>();
                          services.AddTransient<LightManagerViewModel>();
@@ -141,20 +140,18 @@ namespace TrayScanStandard
                          services.AddSingleton<ImageDisplayViewModel>();
 
                          services.AddTransient<AllBcrListView>();
-                         //services.AddSingleton<YWStageViewViewModels>();
                          services.AddTransient<YWStageView>();
 
 
                          services.AddTransient<LogDashBoardView>();
+                         services.AddTransient<OperationLogView>();
+                         services.AddTransient<OperationLogViewModel>();
 
-
+                         services.AddSingleton<OperationLogStore>();
                          services.AddSingleton<RichTextBox>();
                          services.AddSingleton<CacheService>();
 
                          services.AddSingleton<ScanCameraService>();
-
-                         services.AddTransient<StationSettingView>();
-
 
                          services.AddCstService();
 

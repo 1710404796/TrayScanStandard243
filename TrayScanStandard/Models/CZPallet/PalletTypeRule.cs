@@ -16,7 +16,7 @@ namespace TrayScanStandard.Models.CZPallet
     public partial class PalletTypeRule : ObservableObject
     {
         public string PalletRule { get; set; }
-        public System.Collections.Generic.HashSet<BatteryTypeRule> Rules { get; set; } = new();// 好像是前13位
+        //public System.Collections.Generic.HashSet<BatteryTypeRule> Rules { get; set; } = new();// 好像是前13位
         /// <summary>
         /// 规则名字
         /// </summary>
@@ -39,15 +39,15 @@ namespace TrayScanStandard.Models.CZPallet
         {
             //BatteryNum = channelNum;
         }
-        public void AddRule(BatteryTypeRule rule)
-        {
-            Rules.Add(rule);
-        }
+        //public void AddRule(BatteryTypeRule rule)
+        //{
+        //    Rules.Add(rule);
+        //}
 
-        public bool CheckBatteryCodeRule(string code)
-        {
-            return Rules.Any(s => s.CheckOk(code));
-        }
+        //public bool CheckBatteryCodeRule(string code)
+        //{
+        //    return Rules.Any(s => s.CheckOk(code));
+        //}
         /// <summary>
         /// 检查是否符合规则
         /// </summary>
@@ -62,10 +62,10 @@ namespace TrayScanStandard.Models.CZPallet
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        public static PalletTypeRule? GetRuleFromCode(string code)
-        {
-            return MainStorage.Saves.PalletTypeRules.FirstOrDefault(s => s.CheckBatteryCodeRule(code));
-            //return ;
-        }
+        //public static PalletTypeRule? GetRuleFromCode(string code)
+        //{
+        //    return MainStorage.Saves.PalletTypeRules.FirstOrDefault(s => s.CheckBatteryCodeRule(code));
+        //    //return ;
+        //}
     }
 }

@@ -113,6 +113,30 @@ namespace TrayScanStandard.Migrations
                     b.ToTable("OKNGCnts");
                 });
 
+            modelBuilder.Entity("TrayScanStandard.Data.Models.OperationLogRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Timestamp");
+
+                    b.ToTable("OperationLogs");
+                });
+
             modelBuilder.Entity("TrayScanStandard.Data.Models.PalletLog", b =>
                 {
                     b.Property<int>("Id")

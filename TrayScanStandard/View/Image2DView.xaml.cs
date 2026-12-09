@@ -8,8 +8,10 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using MediatR;
 using TrayScanStandard.Attritubes;
 using TrayScanStandard.Data;
+using TrayScanStandard.Mediator.Commands;
 using TrayScanStandard.Models;
 using TrayScanStandard.ViewModel;
 
@@ -25,6 +27,7 @@ namespace TrayScanStandard.View
         public Image2DViewModel ViewModel { get; set; }
 
         private List<(Border, BarCodeRegionInfo)> _rois = [];
+        private List<BarCodeRegionInfo> _savedRegions = [];
 
         Border _nowBorder;
 
@@ -129,7 +132,7 @@ namespace TrayScanStandard.View
             if ( ViewModel.CameraSetting is not null)
             {
                 //new BcrSettingWindow(ViewModel.BcrInfo).ShowDialog();
-            if ( new BcrSettingWindow(ViewModel.CameraSetting).ShowDialog()??false) MainStorage.SaveManager.Save();
+                new BcrSettingWindow(ViewModel.CameraSetting).ShowDialog();
 
             }
         }
@@ -141,7 +144,8 @@ namespace TrayScanStandard.View
             BarCodeRegionInfo barCodeRegionInfo = new();
 
             var lastBordor = _rois.LastOrDefault().Item2;
-            if (lastBordor is not null) {
+            if (lastBordor is not null) 
+            {
                 barCodeRegionInfo.Width = lastBordor.Width;
                 barCodeRegionInfo.Height = lastBordor.Height;
                 border.Width = lastBordor.Width;
@@ -157,7 +161,7 @@ namespace TrayScanStandard.View
         }       
         
         
-        private void SaveBtn_Click(object sender, RoutedEventArgs e)
+        private async void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
             if (ViewModel.SelectBattery is null)
             {
@@ -175,15 +179,19 @@ namespace TrayScanStandard.View
                 }
 
                 var regionList = ViewModel.SelectBattery.Regions[cameraIdx - 1];
+                var previousRegions = CloneRegions(_savedRegions);
+                var updatedRegions = CloneRegions(_rois.Select(s => s.Item2));
                 regionList.Clear();
-                regionList.AddRange(_rois.Select(s => s.Item2).ToList());
+                regionList.AddRange(updatedRegions);
 
                 var cnt = ViewModel.LinxContext.SaveChanges();
 
                 MainStorage.SelectBattery = ViewModel.SelectBattery;
+                _savedRegions = CloneRegions(updatedRegions);
 
                 // 标记已保存
                 ViewModel.MarkAsSaved();
+                await LogRegionChangesAsync("保存ROI参数", previousRegions, updatedRegions);
             }
             catch (Exception ex)
             {
@@ -226,6 +234,8 @@ namespace TrayScanStandard.View
                 _rois.Add((border, regionInfo));
             }
 
+            _savedRegions = CloneRegions(ViewModel.SelectBattery.Regions[ViewModel.CameraIdx - 1]);
+
         }
 
         private Border CreateBorder()
@@ -234,8 +244,8 @@ namespace TrayScanStandard.View
             {
                 BorderBrush = Brushes.Red,
                 BorderThickness = new Thickness(20),
-                Width = 600,
-                Height = 600,
+                Width = 300,
+                Height = 300,
                 Margin = new Thickness(100, 100, 100, 100),
                 Background = Brushes.Transparent,
                 Cursor = Cursors.Hand,
@@ -514,8 +524,11 @@ namespace TrayScanStandard.View
             {
                 return;
             }
+
+            var previousRegions = CloneRegions(_savedRegions);
             await ViewModel.AutoROI();
             RefreshBorder();
+            await LogRegionChangesAsync("自动生成ROI", previousRegions, _savedRegions);
         }
 
         private async void SortRoi_Click(object sender, RoutedEventArgs e)
@@ -525,8 +538,77 @@ namespace TrayScanStandard.View
             {
                 return;
             }
+
+            var previousRegions = CloneRegions(_savedRegions);
             await ViewModel.AutoSortROI();
             RefreshBorder();
+            await LogRegionChangesAsync("自动排序ROI", previousRegions, _savedRegions);
+        }
+
+        private async Task LogRegionChangesAsync(
+            string operation,
+            IReadOnlyCollection<BarCodeRegionInfo> previous,
+            IReadOnlyCollection<BarCodeRegionInfo> current)
+        {
+            var previousByChannel = previous.GroupBy(region => region.ChannelIdx)
+                .ToDictionary(group => group.Key, group => group.Last());
+            var currentByChannel = current.GroupBy(region => region.ChannelIdx)
+                .ToDictionary(group => group.Key, group => group.Last());
+            var details = new List<string>();
+
+            foreach (var region in currentByChannel.Values.OrderBy(region => region.ChannelIdx))
+            {
+                if (!previousByChannel.TryGetValue(region.ChannelIdx, out var oldRegion))
+                {
+                    details.Add($"新增通道{region.ChannelIdx} ({FormatRegion(region)})");
+                }
+                else if (!RegionsEqual(oldRegion, region))
+                {
+                    details.Add($"通道{region.ChannelIdx} ({FormatRegion(oldRegion)} -> {FormatRegion(region)})");
+                }
+            }
+
+            foreach (var region in previousByChannel.Values.OrderBy(region => region.ChannelIdx))
+            {
+                if (!currentByChannel.ContainsKey(region.ChannelIdx))
+                {
+                    details.Add($"删除通道{region.ChannelIdx} ({FormatRegion(region)})");
+                }
+            }
+
+            if (details.Count == 0 || ViewModel.SelectBattery is null)
+            {
+                return;
+            }
+
+            await App.GetService<IMediator>().Send(new OperationLogCommand(
+                $"{operation}：方案={ViewModel.SelectBattery.TypeName}，相机={ViewModel.CameraIdx}，"
+                + $"ROI数量 {previous.Count} -> {current.Count}；{string.Join("；", details)}"));
+        }
+
+        private static List<BarCodeRegionInfo> CloneRegions(IEnumerable<BarCodeRegionInfo> regions)
+        {
+            return regions.Select(region => new BarCodeRegionInfo
+            {
+                ChannelIdx = region.ChannelIdx,
+                Left = region.Left,
+                Top = region.Top,
+                Width = region.Width,
+                Height = region.Height
+            }).ToList();
+        }
+
+        private static bool RegionsEqual(BarCodeRegionInfo left, BarCodeRegionInfo right)
+        {
+            return left.Left == right.Left
+                && left.Top == right.Top
+                && left.Width == right.Width
+                && left.Height == right.Height;
+        }
+
+        private static string FormatRegion(BarCodeRegionInfo region)
+        {
+            return $"左={region.Left},上={region.Top},宽={region.Width},高={region.Height}";
         }
 
         private void ApplyBatchSize_Click(object sender, RoutedEventArgs e)

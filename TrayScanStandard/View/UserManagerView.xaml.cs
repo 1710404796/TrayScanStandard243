@@ -13,7 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using LinxUniverse.Auth;
+using MediatR;
 using TrayScanStandard.Attritubes;
+using TrayScanStandard.Mediator.Commands;
 using TrayScanStandard.View.User;
 using TrayScanStandard.ViewModel;
 
@@ -67,6 +69,8 @@ namespace TrayScanStandard.View
                 }
 
                 ViewModel.Users.Add(new AdvUser { LinxUser = user, Role = newUser.RoleEnum });
+                await App.GetService<IMediator>().Send(
+                    new OperationLogCommand($"新增用户：用户名={user.UserName}，角色={newUser.RoleEnum}"));
             }
         }
 
@@ -75,7 +79,6 @@ namespace TrayScanStandard.View
             var advuser = ddShow.SelectedItem as AdvUser;
             if (advuser != null)
             {
-
                 var result = await _userManager.DeleteAsync(advuser.LinxUser);
                 if (result.IsSuccess)
                 {
@@ -86,13 +89,6 @@ namespace TrayScanStandard.View
                     MessageBox.Show(result.Message, "删除用户失败", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
-
-
-        }
-
-        private void Select_Click(object sender, RoutedEventArgs e)
-        {
-
         }
 
         private async void ScrollViewer_Loaded(object sender, RoutedEventArgs e)
@@ -142,24 +138,5 @@ namespace TrayScanStandard.View
             ViewModel.Users = new(advUsers);
         }
 
-        private async void EditUser_Click(object sender, RoutedEventArgs e)
-        {
-            //var advuser = ddShow.SelectedItem as AdvUser;
-            //if (advuser != null)
-            //{
-
-            //    var newUser = new AddUser() { RFID = advuser.LinxUser.Password, RoleEnum }
-
-            //if (newUser.ShowDialog() ?? false)
-            //    {
-            //        LinxUser user = new LinxUser
-            //        {
-            //            Password = newUser.RFID,
-            //            UserName = newUser.UserName,
-            //        };
-
-            //    } 
-            //}
-        }
     }
 }

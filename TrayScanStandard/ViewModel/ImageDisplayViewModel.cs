@@ -32,7 +32,6 @@ namespace TrayScanStandard.ViewModel
         ObservableCollection<BatteryTypeInfo> _batteryInfos = [];
         private readonly LinxContext _linxContext;
 
-
         public XYLStation XYLStation { get; set; }
         partial void OnSelectBatteryInfoChanged(BatteryTypeInfo value)
         {
@@ -56,26 +55,11 @@ namespace TrayScanStandard.ViewModel
             SelectBatteryInfo = BatteryInfos.FirstOrDefault(s => s.Id == MainStorage.SelectBattery?.Id) ?? new();
         }
 
-
-
-        //BatteryTypeInfo[] _batteryInfoSource = [];
-
-
-
-
         [RelayCommand]
         public void Refresh()
         {
             BatteryInfos = [.. _linxContext.BatteryTypeInfos.ToArray()];
 
-        }
-
-        async IAsyncEnumerable<int> GetNumbers()
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                yield return await Task.FromResult(1);
-            }
         }
 
         [RelayCommand]
@@ -91,9 +75,5 @@ namespace TrayScanStandard.ViewModel
         {
             throw new NotImplementedException();
         }
-
-
     }
-
-
 }

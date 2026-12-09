@@ -4,12 +4,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:local="clr-namespace:TrayScanStandard.View.User"
-      xmlns:lang="clr-namespace:TrayScanStandard.Properties"
+        xmlns:lang="clr-namespace:TrayScanStandard.Properties"
         mc:Ignorable="d"
         xmlns:ui="http://schemas.modernwpf.com/2019"
         ui:WindowHelper.UseModernWindowStyle="True"
         WindowStartupLocation="CenterScreen"
-        Title="权限设定页面" Height="650" Width="700"
+        Title="权限设定页面" Height="750" Width="700"
         Loaded="PowerSettingWindows_OnLoaded">
     <Grid >
         <Grid.RowDefinitions>

@@ -7,7 +7,9 @@ using TrayScanStandard.Models;
 
 namespace TrayScanStandard.Data.Models
 {
-    
+    /// <summary>
+    /// 电池类型
+    /// </summary>
     public class BatteryTypeInfo
     {
         public int Id { get; set; }

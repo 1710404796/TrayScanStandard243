@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TrayScanStandard.View.User"
-      xmlns:lang="clr-namespace:TrayScanStandard.Properties"
+        xmlns:lang="clr-namespace:TrayScanStandard.Properties"
         mc:Ignorable="d"
         xmlns:ui="http://schemas.modernwpf.com/2019"
         ui:WindowHelper.UseModernWindowStyle="True"
@@ -15,32 +15,26 @@
             <TextBlock HorizontalAlignment="Center"
                        FontSize="22"
                        Margin="0,100,0,0"
-                       Text="{x:Static lang:Resources.AddUserInformation}"></TextBlock>
+                       Text="新增用户信息"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,25,0,0">
-                <TextBlock Width="100" VerticalAlignment="Center"
-                           Text="{x:Static lang:Resources.Username}"
-                           >:</TextBlock>
+                <TextBlock Width="100" VerticalAlignment="Center">用户名:</TextBlock>
                 <TextBox Width="150" Height="30" x:Name="UName" VerticalContentAlignment="Center"></TextBox>
             </StackPanel>
-            <!--<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,25,0,0">
-                <TextBlock Width="100" VerticalAlignment="Center">RFID:</TextBlock>
-                <TextBox Width="150" Height="30" x:Name="RF"  VerticalContentAlignment="Center"></TextBox>
-            </StackPanel>-->
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                 <TextBlock Width="100" VerticalAlignment="Center">RFID:</TextBlock>
                 <PasswordBox Width="150" Height="30" x:Name="mm" VerticalContentAlignment="Center"></PasswordBox>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
-                <TextBlock Width="100" VerticalAlignment="Center"
-                          Text="{x:Static lang:Resources.Permissions}" 
-                           >:</TextBlock>
-                <ComboBox 
-                    ItemsSource="{Binding RoleList}"
-                    Width="150" 
-                          Height="30"
-                          x:Name="MType"
-                          VerticalContentAlignment="Center" SelectedIndex="0" >
 
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
+                <TextBlock Width="100" VerticalAlignment="Center">权限:</TextBlock>
+                <ComboBox 
+                        ItemsSource="{Binding RoleList}"
+                        Width="150" 
+                        Height="30"
+                        x:Name="MType"
+                        VerticalContentAlignment="Center"
+                        SelectedIndex="0">
                 </ComboBox>
             </StackPanel>
             <Button Width="100" Margin="150,30,10,0" Click="Button_Click" Height="30">添加</Button>

@@ -62,11 +62,7 @@ namespace TrayScanStandard.View
                     await _meditor.Send(new InformationBoxCommand("检测完成"));
                     return LanguageExt.Unit.Default;
 
-                }
-                
-                
-
-                );
+                });
 
             ////Dispatcher.Invoke(() => btn.IsEnabled = true);
             btn.IsEnabled = true;

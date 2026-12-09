@@ -43,11 +43,9 @@ namespace TrayScanStandard.View
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private async void Button_Click(object sender, RoutedEventArgs e)
+        private void Button_Click(object sender, RoutedEventArgs e)
         {
-
-            if ( new BcrSettingWindow(ViewModel.BcrInfo).ShowDialog()??false) MainStorage.SaveManager.Save();
-
+            new BcrSettingWindow(ViewModel.BcrInfo).ShowDialog();
         }
 
         /// <summary>

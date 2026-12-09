@@ -31,35 +31,6 @@ namespace TrayScanStandard.Data.Models
         /// 结束时间
         /// </summary>
         public DateTime EndTime { get; set; }
-        /// <summary>
-        /// Ok新增并通知
-        /// </summary>
-        /// <param name="value"></param>
-        public void AddOk(int value)
-        {
-            OKCnt += value;
-            App.GetService<DataDisplayViewModel>().Update();
-        }
-
-        /// <summary>
-        /// NG1新增并通知
-        /// </summary>
-        /// <param name="value"></param>
-
-        public void AddNG1(int value)
-        {
-            NG1Cnt += value;
-            App.GetService<DataDisplayViewModel>().Update();
-        }
-        /// <summary>
-        /// NG2新增并通知
-        /// </summary>
-        /// <param name="value"></param>
-
-        public void AddNG2(int value)
-        {
-            NG2Cnt += value;
-            App.GetService<DataDisplayViewModel>().Update();
-        }
+        
     }
 }

@@ -1,29 +1,56 @@
 ﻿<UserControl x:Class="TrayScanStandard.View.LockScreenView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:TrayScanStandard.View"
-      xmlns:lang="clr-namespace:TrayScanStandard.Properties"
-             mc:Ignorable="d" 
-              Loaded="UserControl_Loaded"
-             KeyDown="UserControl_KeyDown"
-                MouseDown="UserControl_MouseDown" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:lang="clr-namespace:TrayScanStandard.Properties"
+             mc:Ignorable="d"
+             KeyboardNavigation.TabNavigation="Cycle"
+             Loaded="UserControl_Loaded"
+             IsVisibleChanged="UserControl_IsVisibleChanged"
+             MouseLeftButtonDown="UserControl_MouseLeftButtonDown"
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid 
-        
-Background="{DynamicResource SystemControlPageBackgroundAltHighBrush}"
-           
-           >
-        <StackPanel VerticalAlignment="Center">
-            <TextBlock FontSize="20"
-                       x:Name="aa"
-                Text="{x:Static lang:Resources.ProgramIsLocked}"
-                       
-                       HorizontalAlignment="Center"
-                       KeyDown="aa_KeyDown"
-                       >
-            </TextBlock>
-        </StackPanel>
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
+        <Border Width="430"
+                Padding="32"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Style="{StaticResource DashboardCard}">
+            <StackPanel>
+                <TextBlock Text="&#xE72E;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="32"
+                           Foreground="{DynamicResource AccentBrush}"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Margin="0,14,0,0"
+                           Text="{x:Static lang:Resources.ProgramIsLocked}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           FontSize="18"
+                           FontWeight="SemiBold"/>
+                <Label Margin="0,24,0,6"
+                       Padding="0"
+                       Content="RFID / 卡号"
+                       Target="{Binding ElementName=RfidInput}"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       FontSize="12"/>
+                <PasswordBox x:Name="RfidInput"
+                             Height="38"
+                             InputMethod.IsInputMethodEnabled="False"
+                             KeyDown="RfidInput_KeyDown"
+                             PasswordChanged="RfidInput_PasswordChanged"/>
+                <TextBlock x:Name="LoginErrorText"
+                           Margin="0,8,0,0"
+                           MinHeight="20"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           FontSize="12"/>
+                <Button x:Name="LoginButton"
+                        Height="38"
+                        Margin="0,12,0,0"
+                        Content="{x:Static lang:Resources.Login}"
+                        Click="LoginButton_Click"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

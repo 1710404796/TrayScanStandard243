@@ -47,14 +47,18 @@
                         Width="123.6"
                         Margin="0,19.02,0,0"
                         Text="电池方案:"
-                        Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"></TextBlock>
+                        Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"/>
 
                     <ComboBox 
                           Width="123.6" 
                           SelectedIndex="{Binding ViewModel.SelectIdx}"
                           ItemsSource="{Binding ViewModel.BatteryInfos}"
-                          DisplayMemberPath="TypeName" 
                           SelectionChanged="ComboBox_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TypeName}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
                     </ComboBox>
 
                     <!--<Button 
@@ -69,18 +73,18 @@
                         Width="123.6"
                         Margin="0,19.02,0,0"
                         Text="调试曝光:"
-                        Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"></TextBlock>
+                        Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"/>
                     <TextBox 
                         Width="123.6"
                         Margin="0,19.02,0,0"
-                        Text="{Binding ViewModel.DebugExpoure}"></TextBox>
+                        Text="{Binding ViewModel.DebugExpoure}"/>
 
                     <Button 
                         Width="123.6"
                         Margin="0,19.02,0,0"
                         x:Name="Capture"
                         Content="拍摄"
-                        Command="{Binding ViewModel.CaptureCommand}"></Button>
+                        Command="{Binding ViewModel.CaptureCommand}"/>
 
 
                     <Button 
@@ -88,7 +92,7 @@
                         Margin="0,19.02,0,0"
                         x:Name="Detect"
                         Content="检测"
-                        Command="{Binding ViewModel.DetectCommand}"></Button>
+                        Command="{Binding ViewModel.DetectCommand}"/>
 
 
                     <Button 
@@ -96,7 +100,7 @@
                         Margin="0,19.02,0,0"
                         x:Name="AutoRoi"
                         Content="ROI自动框定"
-                        Click="AutoRoi_Click"></Button>      
+                        Click="AutoRoi_Click"/>
 
                     <TextBlock 
                         Width="123.6"
@@ -119,7 +123,7 @@
                         Margin="0,19.02,0,0"
                         x:Name="SortRoi"
                         Content="ROI自动排序整理"
-                        Click="SortRoi_Click"></Button>      
+                        Click="SortRoi_Click"/>
 
 
                     <!--<TextBlock 
@@ -132,21 +136,21 @@
                         Margin="0,19.02,0,0"
                         x:Name="SetCam"
                         Content="设置参数"
-                        Click="SetCam_Click"></Button>
+                        Click="SetCam_Click"/>
 
                     <Button 
                         Width="123.6"
                         Margin="0,19.02,0,0"
                         x:Name="AddBorder"
                         Content="添加ROI"
-                        Click="AddBorder_Click"></Button>
+                        Click="AddBorder_Click"/>
 
                     <Button 
                         Width="123.6"
                         Margin="0,19.02,0,0"
                         x:Name="SaveBtn"
                         Content="保存设定"
-                        Click="SaveBtn_Click"></Button>
+                        Click="SaveBtn_Click"/>
 
                     <Border
                         BorderBrush="{DynamicResource SystemControlPageTextBaseHighBrush}"
@@ -179,33 +183,33 @@
                         Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                         HorizontalAlignment="Left"
                         Width="40" 
-                        VerticalAlignment="Center">Width:</TextBlock> 
+                        VerticalAlignment="Center">宽:</TextBlock>
                     <TextBox  
                         x:Name="WidthBox" 
                         TextChanged="TopBox_TextChanged"
-                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                     <TextBlock 
                         Width="60"
                         Margin="0,19.02,0,0"
                         Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                         HorizontalAlignment="Left"
-                        VerticalAlignment="Center">Height:</TextBlock>
+                        VerticalAlignment="Center">高:</TextBlock>
                     <TextBox  
                         TextChanged="TopBox_TextChanged"
                         x:Name="HeightBox" 
-                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.Height, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.Height, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                     <TextBlock 
                         Width="60"
                         Margin="0,19.02,0,0"
                         Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                         HorizontalAlignment="Left"
-                        VerticalAlignment="Center">Channel:</TextBlock>
+                        VerticalAlignment="Center">通道:</TextBlock>
                     <TextBox  
                         TextChanged="ChannelBox_TextChanged"
                         x:Name="ChannelBox" 
-                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.ChannelIdx, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                        Text="{Binding ViewModel.SelectBarCodeRegionInfo.ChannelIdx, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                     <!-- 批量设置边框尺寸 -->
                     <Border 
@@ -254,7 +258,7 @@
                         Width="123.6"
                         x:Name="DeleteBtn"
                         Content="{x:Static lang:Resources.DeleteTheSelectedBox}"
-                        Click="Delete_Border_Click"></Button>
+                        Click="Delete_Border_Click"/>
 
                     <Button 
                         Margin="0,19.02,0,0"
@@ -262,12 +266,12 @@
                         x:Name="ClearAllBoxesBtn"
                         Content="清理所有选定框"
                         Click="ClearAllBoxes_Click"
-                        ></Button>  
+                        ></Button>
 
                     <TextBlock 
                         Margin="0,19.02,0,0" 
                         Text="{Binding ViewModel.RatioText, Mode=TwoWay}" 
-                        TextWrapping="Wrap"></TextBlock>
+                        TextWrapping="Wrap"/>
 
                     <!--<Button 
                         Margin="0,19.02,0,0" 

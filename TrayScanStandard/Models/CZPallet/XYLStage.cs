@@ -70,9 +70,7 @@ namespace TrayScanStandard.Models
 
                 });
             }
-            //Stations = 
-
-            //[ IncomingBelt, StrippingBelt, RobotGripper, OkPairingPlatform, ReworkPairingPlatform, NgBelt, AbnormalStation, OkPairingPlatform2, .._pallets ];
+            //Stations = [ IncomingBelt, StrippingBelt, RobotGripper, OkPairingPlatform, ReworkPairingPlatform, NgBelt, AbnormalStation, OkPairingPlatform2, .._pallets ];
 
         }
 

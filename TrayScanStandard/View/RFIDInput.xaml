@@ -5,9 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TrayScanStandard.View"
         mc:Ignorable="d"
-      xmlns:lang="clr-namespace:TrayScanStandard.Properties"
+        xmlns:lang="clr-namespace:TrayScanStandard.Properties"
         WindowStartupLocation="CenterScreen"
-         xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
         ui:WindowHelper.UseModernWindowStyle="True"
         Loaded="Window_Loaded"
         WindowStyle="None"
@@ -16,19 +16,18 @@
         <StackPanel VerticalAlignment="Center">
             <TextBlock x:Name="tt" FontSize="20" HorizontalAlignment="Center"></TextBlock>
             <TextBox Margin="0,10,0,0" 
-                     
                      TextChanged="Dani_TextChanged"
                      AcceptsReturn="True"
                      x:Name="Dani"
-                      Foreground="{DynamicResource SystemControlPageBackgroundAltHighBrush}"
-                    InputMethod.IsInputMethodEnabled="false"
+                     Foreground="{DynamicResource SystemControlPageBackgroundAltHighBrush}"
+                     InputMethod.IsInputMethodEnabled="false"
                      Width="300"></TextBox>
             <Button x:Name="giveup"
-          Content="{x:Static lang:Resources.Abandon}"
-        
-        Click="giveup_Click" HorizontalAlignment="Center" 
-        Width="100" 
-        Margin="10"></Button>
+                    Content="放弃"
+                    Click="giveup_Click" 
+                    HorizontalAlignment="Center" 
+                    Width="100" 
+                    Margin="10"/>   
         </StackPanel>
     </Grid>
 </Window>

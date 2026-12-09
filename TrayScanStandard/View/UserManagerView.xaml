@@ -63,15 +63,34 @@
                 IsReadOnly="True"
                 RowHeaderWidth="0"
                 ColumnWidth="*" 
+                SelectionMode="Single"
+                SelectionUnit="FullRow"
                 ItemsSource="{Binding ViewModel.Users}"
                 RowEditEnding="ddShow_RowEditEnding"
                 LoadingRow="ddShow_LoadingRow"
                 HeadersVisibility ="Column">
 
+                <DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static lang:Resources.Username}" Width="150"  Binding="{Binding LinxUser.UserName, UpdateSourceTrigger=PropertyChanged}"></DataGridTextColumn>
-                    <DataGridTextColumn Header="{x:Static lang:Resources.Identity}" Width="150"  Binding="{Binding RoleName}"></DataGridTextColumn>
-                    <DataGridTextColumn Header="RFID" IsReadOnly="True" Width="150"  Binding="{Binding PassStar}"></DataGridTextColumn>
+                    <DataGridTextColumn Header="用户名" Width="150"  
+                        Binding="{Binding LinxUser.UserName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <DataGridTextColumn Header="身份" Width="150"  
+                        Binding="{Binding RoleName}"/>
+
+                    <DataGridTextColumn Header="RFID" IsReadOnly="True" Width="150"  
+                        Binding="{Binding PassStar}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </ScrollViewer>

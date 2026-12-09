@@ -13,6 +13,10 @@ using LinxUniverse.Utils;
 using System.IO;
 namespace TrayScanStandard.Mediator.Handlers
 {
+    /// <summary>
+    /// 检测条码命令处理程序
+    /// </summary>
+    /// <param name="vMWebAIClient"></param>
     public class DetectCodeCommandHandler(
         IVMWebAIClient vMWebAIClient
         ) : IRequestHandler<DetectCodeCommand, Either<string, ImmutableArray<CodeDetectResult>>>

@@ -84,34 +84,14 @@ namespace TrayScanStandard.View.CZPallet
             });
 
             // 还需要有点击修改事件
-            if (ClickAvaliable)
-                res.MouseDown += (sender, e) => Res_MouseDown(sender, e, id);
+            //if (ClickAvaliable)
+            //    res.MouseDown += (sender, e) => Res_MouseDown(sender, e, id);
 
             grid.Children.Add(textBlock1);
             grid.Children.Add(textBlock2);
             return res;
         }
 
-        /// <summary>
-        /// 双击编辑条码
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <exception cref="NotImplementedException"></exception>
-        private void Res_MouseDown(object sender, MouseButtonEventArgs e, int id)
-        {
-            //App.Current.MainWindow.IsEnabled= false;
-            var zqd = new ChannelModify(Station, id);
-            zqd.ShowDialog();
-
-
-            //App.Current.MainWindow.IsEnabled = true;
-
-
-
-            // 双击编辑
-            //throw new NotImplementedException();
-        }
 
         private void InitBorder()
         {
@@ -139,10 +119,6 @@ namespace TrayScanStandard.View.CZPallet
                 }
                 PalletBorder.Height = (_borders.Length * 64 / Station.Column + 40) * 1;
                 PalletBorder.Width = (Station.Column * 430 + 60) * 1;
-
-
-
-
 
             }
             else

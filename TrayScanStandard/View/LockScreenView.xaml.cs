@@ -1,81 +1,114 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-
 using System.Windows.Input;
-
-using LinxUniverse.Auth;
+using System.Windows.Threading;
+using Serilog;
 using TrayScanStandard.Utils;
 
 namespace TrayScanStandard.View
 {
-    /// <summary>
-    /// LockScreenView.xaml 的交互逻辑
-    /// </summary>
     public partial class LockScreenView : UserControl
     {
-        private LinxAuthenticationStateProvider _authenticationStateProvider;
+        private bool _isLoggingIn;
 
         public LockScreenView()
         {
-            _authenticationStateProvider =
-                App.GetService<LinxAuthenticationStateProvider>();
             InitializeComponent();
         }
 
-        private async void aa_KeyDown(object sender, KeyEventArgs e)
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            if (e.Key == Key.Enter)
+            FocusInput();
+        }
+
+        private void UserControl_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (IsLoaded && IsVisible)
             {
-                await LoginHelper.Login();
-                // await userManager.CheckLogin();
+                RfidInput.Clear();
+                LoginErrorText.Text = string.Empty;
+                FocusInput();
             }
         }
 
-        private async void UserControl_Loaded(object sender, RoutedEventArgs e)
+        private void UserControl_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            aa.Focus();
-            await LoginHelper.Login();
-
+            FocusInput();
         }
 
-        private async void UserControl_KeyDown(object sender, KeyEventArgs e)
+        private async void RfidInput_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
-                // await userManager.CheckLogin();
-                await LoginHelper.Login();
-
+                e.Handled = true;
+                await LoginAsync();
             }
         }
 
-        private async void UserControl_MouseDown(object sender, MouseButtonEventArgs e)
+        private void RfidInput_PasswordChanged(object sender, RoutedEventArgs e)
         {
-            // await userManager.CheckLogin();
-
-            await LoginHelper.Login();
-
+            if (RfidInput.Password.Length > 0)
+            {
+                LoginErrorText.Text = string.Empty;
+            }
         }
 
-        private async void UserControl_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            //try
-            //{
-            //    //if ((bool)e.NewValue)
-            //    //    await LoginHelper.Login();
-            //}
-            //catch (Exception)
-            //{
+            await LoginAsync();
+        }
 
-            //    //throw;
-            //}
+        private async Task LoginAsync()
+        {
+            if (_isLoggingIn)
+            {
+                return;
+            }
 
+            var rfid = RfidInput.Password;
+            RfidInput.Clear();
+            if (string.IsNullOrWhiteSpace(rfid))
+            {
+                LoginErrorText.Text = Properties.Resources.RFCannotBeEmpty;
+                FocusInput();
+                return;
+            }
 
+            _isLoggingIn = true;
+            LoginButton.IsEnabled = false;
+            RfidInput.IsEnabled = false;
+            try
+            {
+                if (await LoginHelper.Login(rfid))
+                {
+                    MainWindow.NageTo<LogDashBoardView>();
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.Error(exception, "RFID 登录失败");
+                LoginErrorText.Text = Properties.Resources.AnErrorOccurredWhileProcessingTheRequest;
+            }
+            finally
+            {
+                _isLoggingIn = false;
+                LoginButton.IsEnabled = true;
+                RfidInput.IsEnabled = true;
+                FocusInput();
+            }
+        }
+
+        private void FocusInput()
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (IsVisible && RfidInput.IsEnabled)
+                {
+                    Keyboard.Focus(RfidInput);
+                }
+            }));
         }
     }
 }

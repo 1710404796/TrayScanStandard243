@@ -47,5 +47,14 @@ namespace TrayScanStandard.View.CZPallet
         {
             ViewModel.RefreshContext();
         }
+
+        private void PageNumberTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                ViewModel.GoToPageCommand.Execute(null);
+                e.Handled = true;
+            }
+        }
     }
 }

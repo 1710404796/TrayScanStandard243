@@ -8,7 +8,8 @@ using LinxUniverse.CST;
 using MugenCamera;
 using TrayScanStandard.Models.CZPallet;
 namespace TrayScanStandard.Utils
-{    public static class DetectUtil
+{
+    public static class DetectUtil
     {
 
         // 还需要一个光源的中间件
@@ -144,7 +145,7 @@ namespace TrayScanStandard.Utils
             // 定义具体操作：软件触发后捕获
 
             return
-                UseCamera(mugenCamera, 
+                UseCamera(mugenCamera,
                     cam =>
                     cam.SoftwareTrigger() // 假设 SoftwareTrigger 返回的值为 string 或 MugenCamera。
                        .Bind(s => s.Capture(TimeSpan.FromSeconds(3)).Map(s => (s as Image2DResult)!)));
