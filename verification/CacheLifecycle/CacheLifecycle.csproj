@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../lxuv/LinxUniverse.DI/CacheService.cs" Link="CacheService.cs" />
+    <Compile Include="../../lxuv/LinxUniverse.DI/ICacheTokenProvider.cs" Link="ICacheTokenProvider.cs" />
+    <Compile Include="../../lxuv/LinxUniverse.DI/ICacheInvalidator.cs" Link="ICacheInvalidator.cs" />
+  </ItemGroup>
+</Project>

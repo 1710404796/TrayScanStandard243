@@ -24,10 +24,11 @@ namespace TrayScanStandard.Service
     /// <param name="cacheService">缓存服务</param>
     public class ScanCameraService(IMediator mediator, 
         ILogger<ScanCameraService> logger, 
-        CacheService cacheService)
+        CacheService cacheService) : IDisposable
     {
         public Option<MugenCamera.MugenCamera>[] MugenCameras { get; set; } = [];
-        private Thread _listenThread;
+        private readonly CancellationTokenSource _stop = new();
+        private Task _listenTask = Task.CompletedTask;
         private readonly object _initLock = new();
         public BcrBorderViewModel[] BcrBorderViewModels = [];
         public Image2DViewModel[] Image2DViewModels = [];
@@ -37,6 +38,7 @@ namespace TrayScanStandard.Service
         /// </summary>
         public void Init()
         {
+            if (_stop.IsCancellationRequested) return;
             // 读取相机配置，初始化相机连接  按 相机总数 截取配置
             var settings = MainStorage.Saves.ConnectAddresses.Take(MainStorage.Saves.CameraCount);
 
@@ -58,8 +60,7 @@ namespace TrayScanStandard.Service
             BcrBorderViewModels = [.. Image2DViewModels.Map(s => new BcrBorderViewModel() { Image2DViewModel = s })];
 
             // 启动监听线程，定期检查相机连接状态并尝试重连
-            _listenThread = new Thread(Listen);
-            _listenThread.Start();
+            _listenTask = Task.Run(() => Listen(_stop.Token));
 
             //MugenCameras = cameras.Match
         }
@@ -160,9 +161,11 @@ namespace TrayScanStandard.Service
         /// <summary>
         ///  连接状态维护与自动重连
         /// </summary>
-        async void Listen()
+        private async Task Listen(CancellationToken token)
         {
-            while (!cacheService.Token.IsCancellationRequested)
+            try
+            {
+            while (!token.IsCancellationRequested && !cacheService.Token.IsCancellationRequested)
             {
                 MugenCameras = MugenCameras.Map((i, s) =>
                 {
@@ -211,9 +214,15 @@ namespace TrayScanStandard.Service
                 });
 
                 // 每 10 秒巡检一次
-                await Task.Delay(10000);
+                await Task.Delay(10000, token);
             }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error) { logger.LogError(error, "相机巡检已停止。"); }
         }
+
+        public void Stop() => _stop.Cancel();
+        public void Dispose() => Stop();
 
 
         private Either<string, MugenCamera.MugenCamera> InitCameraWithLog(TrayScanStandard.Models.CameraSetting setting, int cameraIdx, string stage)

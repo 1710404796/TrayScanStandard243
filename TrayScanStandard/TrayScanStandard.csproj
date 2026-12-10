@@ -66,6 +66,7 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\lxuv\LinxUniverse.Auth\LinxUniverse.Auth.csproj" />
+	  <ProjectReference Include="..\lxuv\LinxUniverse.VM.Webapi\LinxUniverse.VM.Webapi.csproj" ReferenceOutputAssembly="false" />
 	  <ProjectReference Include="..\lxuv\LinxUniverse.CST\LinxUniverse.CST.csproj" />
 	  <ProjectReference Include="..\lxuv\LinxUniverse.FP\LinxUniverse.FP.csproj" />
 	  <ProjectReference Include="..\lxuv\LinxUniverse.Mediator\LinxUniverse.Mediator.csproj" />
@@ -142,4 +143,10 @@
 	  <Folder Include="testImg\" />
 	</ItemGroup>
 
+  <Target Name="DeployVmApi" AfterTargets="Build" Condition="'DesignTimeBuild' != 'true'">
+    <MSBuild Projects="..\lxuv\LinxUniverse.VM.Webapi\LinxUniverse.VM.Webapi.csproj"
+             Targets="Publish"
+             BuildInParallel="false"
+             Properties="Configuration=$(Configuration);PublishDir=$(MSBuildProjectDirectory)\$(OutDir)vmapi\;UseAppHost=true" />
+  </Target>
 </Project>

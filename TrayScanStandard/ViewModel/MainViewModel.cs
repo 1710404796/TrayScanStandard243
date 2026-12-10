@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Logging;
 using TrayScanStandard.Mediator.Commands;
 using TrayScanStandard.Models;
+using TrayScanStandard.Service;
 
 namespace TrayScanStandard.ViewModel
 {
@@ -44,6 +45,7 @@ namespace TrayScanStandard.ViewModel
         private volatile bool _shouldStopThread = false;
 
         public bool IsLoading => !IsWcsEnable;
+        public CommunicationState Communication { get; }
 
         public IMediator Mediator { get; }
         public LinxAuthenticationStateProvider AuthenticationStateProvider { get; }
@@ -70,8 +72,10 @@ namespace TrayScanStandard.ViewModel
 
         public MainViewModel(IMediator mediator,
                 LinxAuthenticationStateProvider authenticationStateProvider,
-                ILogger<MainViewModel> logger, CacheService cacheService)
+                ILogger<MainViewModel> logger, CacheService cacheService, CommunicationState communication)
         {
+            Communication = communication;
+            CacheService = cacheService;
 
             Task.Run(async () =>
             {
@@ -101,7 +105,7 @@ namespace TrayScanStandard.ViewModel
 
                 });
             };
-            _someThread = new Thread(SomeLoop);
+            _someThread = new Thread(SomeLoop) { IsBackground = true };
             _someThread.Start();
             Mediator = mediator;
             AuthenticationStateProvider = authenticationStateProvider;
@@ -118,7 +122,7 @@ namespace TrayScanStandard.ViewModel
             {
                 await Task.Delay(1000);
             }
-            while (!CacheService.Token.IsCancellationRequested && !_shouldStopThread)
+            while (!_shouldStopThread && !CacheService.Token.IsCancellationRequested)
             {
                 //PlcIsRunning = XcplcService.IsPlcRunning;
                 await Task.Delay(1000);
@@ -130,6 +134,7 @@ namespace TrayScanStandard.ViewModel
         /// </summary>
         public void Cleanup()
         {
+            if (_shouldStopThread) return;
             _shouldStopThread = true;
 
             if (_someThread != null && _someThread.IsAlive)

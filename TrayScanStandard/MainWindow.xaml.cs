@@ -309,7 +309,6 @@ namespace TrayScanStandard
         {
             // 清理虚拟机资源
             ViewModel.Cleanup();
-            ViewModel.CacheService.Cancel();
 
             // 释放当前内容以防止内存泄漏
             DisposeCurrentContent(this);
@@ -351,27 +350,36 @@ namespace TrayScanStandard
             SelectLangBox.SelectedIndex = MainStorage.Saves.Lang;
         }
 
+        private bool _allowClose;
+        private bool _closeInProgress;
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            App.GetService<CacheService>().Cancel();
-
-            var mediator = App.GetService<IMediator>();
-            var cc = MessageBox.Show("确定要关闭吗", "关闭确认", MessageBoxButton.OKCancel);
-            if (cc == MessageBoxResult.Cancel)
+            if (_allowClose) return;
+            // Closing is synchronous: cancel now, then close again after authorization and cleanup.
+            e.Cancel = true;
+            if (_closeInProgress) return;
+            _closeInProgress = true;
+            try
             {
-                e.Cancel = true;
-                return;
+                if (MessageBox.Show("确定要关闭吗", "关闭确认", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+                if (!await App.GetService<IMediator>().Send(new CheckPowerQuery(PowerEnum.关闭软件)))
+                {
+                    MessageBox.Show("您当前没有权限关闭软件");
+                    return;
+                }
+                IsEnabled = false;
+                Title = "正在关闭，请稍候…";
+                ViewModel.Cleanup();
+                await ((App)Application.Current).StopServicesAsync();
+                _allowClose = true;
+                Close();
             }
-            if (await mediator.Send(new CheckPowerQuery(PowerEnum.关闭软件)))
+            catch (Exception error)
             {
-                await VMClient.Exit();
-                e.Cancel = false;
+                IsEnabled = true;
+                MessageBox.Show($"关闭程序失败：{error.Message}", "关闭失败");
             }
-            else
-            {
-                e.Cancel = true;
-                MessageBox.Show("您当前没有权限关闭软件");
-            }
+            finally { _closeInProgress = false; }
         }
         
     }

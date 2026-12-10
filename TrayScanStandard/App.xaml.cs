@@ -57,6 +57,7 @@ namespace TrayScanStandard
 
         public App()
         {
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
             string MName = System.Diagnostics.Process.GetCurrentProcess().MainModule.ModuleName;
             string PName = System.IO.Path.GetFileNameWithoutExtension(MName);
             System.Diagnostics.Process[] myProcess = System.Diagnostics.Process.GetProcessesByName(PName);
@@ -73,6 +74,8 @@ namespace TrayScanStandard
             //Bitmap bitmap1 = new Bitmap(@"D:\testImg\right.png");
             //Bitmap bitmap2 = new Bitmap(@"D:\testImg\20251217195709-132_0_0.png");
             MainStorage.Init();
+            var communicationState = new CommunicationState(MainStorage.ActiveCommunication.Mode);
+            var httpSettings = new Apis.Wcs.HttpListenerSettings(MainStorage.ActiveCommunication.HttpPort);
             //if (MainStorage.Saves.Stage == null)
             //{
             //    MainStorage.Saves.Stage = new();
@@ -153,6 +156,12 @@ namespace TrayScanStandard
 
                          services.AddSingleton<ScanCameraService>();
 
+                         services.AddSingleton(MainStorage.ActiveCommunication);
+                         services.AddSingleton(communicationState);
+                         services.AddSingleton(httpSettings);
+                         services.AddSingleton<CommunicationRuntime>();
+                         services.AddHostedService(provider => provider.GetRequiredService<CommunicationRuntime>());
+
                          services.AddCstService();
 
 
@@ -189,9 +198,9 @@ namespace TrayScanStandard
                      {
 
                          webHostBuilder.UseStartup<Startup>();
-                         webHostBuilder.UseUrls($"http://*:{MainViewModel.Saves.Port}");
                          webHostBuilder.ConfigureKestrel((context, options) =>
                          {
+                             httpSettings.Configure(options);
                              // Handle requests up to 50 MB
                              options.Limits.MaxRequestBodySize = 16_000_000_000_000_000;
                              options.Limits.KeepAliveTimeout = TimeSpan.FromHours(10);
@@ -232,22 +241,37 @@ namespace TrayScanStandard
 
 
             var logger = Host.Services.GetRequiredService<ILogger<App>>();
+            _shutdown = new ShutdownCoordinator(
+                async token =>
+                {
+                    Host.Services.GetRequiredService<CacheService>().Stop();
+                    Host.Services.GetRequiredService<ScanCameraService>().Stop();
+                    await Host.StopAsync(token).ConfigureAwait(false);
+                },
+                () => Host.Dispose(),
+                () => manager?.Dispose(),
+                error => System.Diagnostics.Trace.WriteLine($"关闭程序清理异常: {error}"));
+            var lifetime = Host.Services.GetRequiredService<IHostApplicationLifetime>();
+            lifetime.ApplicationStarted.Register(() => { httpSettings.MarkStarted(); communicationState.SetHttp(true); });
+            lifetime.ApplicationStopping.Register(() => { httpSettings.MarkStopped(); communicationState.SetHttp(false); });
             logger.LogInformation("Host created.");
 
             manager = ProcessManagerFactory.Create();
             var config = ProcessManagerFactory.CreateProcessConfig(
                 id: "vmapi",
                 name: "vm算法api",
-                executablePath: @"vmapi\LinxUniverse.VM.Webapi.exe"
+                executablePath: System.IO.Path.Combine(AppContext.BaseDirectory, @"vmapi\LinxUniverse.VM.Webapi.exe"),
+                autoStart: false
             );
 
             // 用系统指令启动@"vmapi\LinxUniverse.VM.Webapi.exe"
 
 
 
-            manager.RegisterProcess(config);
-
-            var res =  manager.StartProcessAsync("vmapi").Result;
+            if (!manager.RegisterProcess(config) || !manager.StartProcessAsync("vmapi").GetAwaiter().GetResult())
+                throw new InvalidOperationException("无法启动VM算法服务，请检查vmapi目录及运行环境。");
+            VmApiStartup.WaitUntilReadyAsync(new Uri("http://localhost:54567/"), TimeSpan.FromSeconds(30))
+                .GetAwaiter().GetResult();
             Host.Start();
         }
         static ProcessManager manager;
@@ -296,10 +320,16 @@ namespace TrayScanStandard
             //}
         }
 
+        private ShutdownCoordinator? _shutdown;
+        public Task StopServicesAsync() => _shutdown?.StopAsync() ?? Task.CompletedTask;
+
         protected override void OnExit(ExitEventArgs e)
         {
-
-            manager?.Dispose();
+            try
+            {
+                StopServicesAsync().GetAwaiter().GetResult();
+            }
+            finally { base.OnExit(e); }
         }
     }
     

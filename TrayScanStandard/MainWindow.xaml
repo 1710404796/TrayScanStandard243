@@ -117,32 +117,36 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
                         Margin="0,0,14,0">
-                <!--<Border Margin="0,0,10,0"
-                        Padding="10,6"
-                        VerticalAlignment="Center"
-                        Background="{DynamicResource InputBackgroundBrush}"
-                        BorderBrush="{DynamicResource SubtleBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        ToolTip="{Binding ViewModel.PlcStatus}">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="8"
-                                 Height="8"
-                                 Margin="0,0,7,0"
-                                 VerticalAlignment="Center"
-                                 Fill="{Binding ViewModel.PlcColor}"/>
-                        <TextBlock Text="{x:Static lang:Resources.PLCStatus}"
-                                   Margin="0,0,5,0"
-                                   VerticalAlignment="Center"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        <TextBlock Text="{Binding ViewModel.PlcStatus}"
-                                   VerticalAlignment="Center"
-                                   FontSize="12"
-                                   Foreground="{Binding ViewModel.PlcColor}"/>
-                    </StackPanel>
-                </Border>-->
-
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ViewModel.Communication.IsPlcMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Border Margin="0,0,10,0" Padding="10,6" CornerRadius="6"
+                            Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="物流线连接状态：" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding ViewModel.Communication.PlcText}"
+                                       Foreground="{Binding ViewModel.Communication.PlcBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,0,10,0" Padding="10,6" CornerRadius="6"
+                            Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="WCS连接状态：" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding ViewModel.Communication.WcsText}"
+                                       Foreground="{Binding ViewModel.Communication.WcsBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
                 <Button x:Name="UserManagementButton"
                         Style="{StaticResource HeaderUserButtonStyle}"
                         ToolTip="权限管理"

@@ -16,6 +16,8 @@ namespace TrayScanStandard
     {
         public static SaveManager<WcsSaves> SaveManager = new();
         public static WcsSaves Saves => SaveManager.SaveFile;
+        public static CommunicationSettings ActiveCommunication { get; private set; } =
+            new(CommunicationMode.Wcs, 50005);
 
         /// <summary>
         /// 启用WCS功能，启用后会显示相关UI并允许使用WCS功能
@@ -36,7 +38,13 @@ namespace TrayScanStandard
         {
             // 读盘恢复配置，没有文件就用默认配置
             SaveManager.Load();
+            ActiveCommunication = CommunicationSettings.Create(Saves.CommunicationMode, Saves.Port, Saves.PlcSettings);
 
+        }
+
+        public static void UpdateCommunicationParameters(CommunicationSettings settings)
+        {
+            ActiveCommunication = settings with { Mode = ActiveCommunication.Mode };
         }
     }
 }

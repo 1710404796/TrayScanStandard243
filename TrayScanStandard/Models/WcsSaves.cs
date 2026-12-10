@@ -17,6 +17,9 @@ namespace TrayScanStandard.Models
 {
     public class WcsSaves() : SaveBase("TrayScanStandard")
     {
+        public CommunicationMode CommunicationMode { get; set; } = CommunicationMode.Wcs;
+        public Apis.Plc.PlcSettings PlcSettings { get; set; } = new();
+
         public string IP { get; set; } = "127.0.0.1";
 
         public string Port { get; set; } = "50005";

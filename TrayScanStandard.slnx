@@ -6,6 +6,7 @@
   <Project Path="lxuv/Camera.Fs.Common/Camera.Fs.Common.csproj" />
   <Project Path="lxuv/HKCamera.Fs.NET/HKCamera.Fs.NET.csproj" />
   <Project Path="lxuv/HuaRui.Fs.NET/HuaRui.Fs.NET.csproj" />
+  <Project Path="lxuv/LinxCamera.SmartL/LinxCamera.SmartL.csproj" />
   <Project Path="lxuv/LinxUniverse.Algo.Common/LinxUniverse.Algo.Common.csproj" />
   <Project Path="lxuv/LinxUniverse.Auth/LinxUniverse.Auth.csproj" />
   <Project Path="lxuv/LinxUniverse.Common/LinxUniverse.Common.fsproj" />
@@ -15,6 +16,7 @@
   <Project Path="lxuv/LinxUniverse.FP/LinxUniverse.FP.csproj" />
   <Project Path="lxuv/LinxUniverse.Logger/LinxUniverse.Logger.csproj" />
   <Project Path="lxuv/LinxUniverse.Mediator/LinxUniverse.Mediator.csproj" />
+  <Project Path="lxuv/LinxUniverse.Mvk/LinxUniverse.Mvk.csproj" />
   <Project Path="lxuv/LinxUniverse.ProcessManager/LinxUniverse.ProcessManager.csproj" />
   <Project Path="lxuv/LinxUniverse.Utils/LinxUniverse.Utils.csproj" />
   <Project Path="lxuv/LinxUniverse.VM.Webapi/LinxUniverse.VM.Webapi.csproj" />

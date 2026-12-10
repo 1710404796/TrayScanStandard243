@@ -21,17 +21,55 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel x:Name="ProgramSettings" Grid.Column="1">
+                <TextBlock Text="通信触发方式" FontSize="15" Margin="0,15,0,0"
+                           Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"/>
+                <ComboBox x:Name="CommunicationModeBox" Width="200" Margin="0,10,0,0"
+                          HorizontalAlignment="Left"
+                          ItemsSource="{Binding ViewModel.TriggerModes}"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding ViewModel.SelectedCommunicationMode, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ViewModel.IsWcsTrigger}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                 <TextBlock FontSize="15"
                     Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
                     Margin="0,15,0,0">
-                    本地监听端口
+                    本地 HTTP 端口
                 </TextBlock>
                 <TextBox 
                     Width="200" 
                     Margin="0,10,0,0" 
                     HorizontalAlignment="Left"
                     x:Name="IPBox"
-                    Text="{Binding ViewModel.Saves.Port, Mode=TwoWay}"/>
+                    Text="{Binding ViewModel.HttpListenPort, Mode=TwoWay}"/>
+                </StackPanel>
+                <TextBlock Width="240" TextWrapping="Wrap" Margin="0,15,0,0" HorizontalAlignment="Left"
+                           Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ViewModel.IsWcsTrigger}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
 
                 <!--<TextBlock FontSize="15"
                      Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}"
@@ -58,10 +96,40 @@
 
                 <Button IsEnabled="{Binding ViewModel.CanEditing}"
                     x:Name="SaveButton" 
-                    Width="100"
+                    Width="200"
+                    HorizontalAlignment="Left"
                     Margin="0,20,0,0"
                     Click="SaveButton_Click">保存设定</Button>
             </StackPanel>
+
+            <Grid x:Name="PlcPermissionSettings" Grid.Column="2">
+                <StackPanel Width="240" HorizontalAlignment="Left">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ViewModel.IsPlcTrigger}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="PLC / WCS通信参数" FontSize="15" Margin="0,15,0,0"/>
+                    <TextBlock Text="PLC IP（Modbus-TCP-IP）" Margin="0,12,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.PlcIp, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Modbus端口" Margin="0,10,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.ModbusPort, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="触发寄存器地址（默认300）" Margin="0,10,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.TriggerAddress, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="结果寄存器地址（默认301）" Margin="0,10,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.ResultAddress, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="WCS地址（IP:端口）" Margin="0,10,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.WcsEndpoint, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="本地IP" TextWrapping="Wrap" Margin="0,10,0,4"/>
+                    <TextBox Text="{Binding ViewModel.Plc.LocalIp, UpdateSourceTrigger=PropertyChanged}"/>
+
+                </StackPanel>
+            </Grid>
 
             <StackPanel Grid.Column="3">
                 <StackPanel x:Name="LogAndAccessSettings">
