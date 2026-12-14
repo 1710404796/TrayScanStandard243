@@ -55,7 +55,7 @@ namespace TrayScanStandard.View
             ProgramSettings.Visibility = programSettingsVisibility;
             LogAndAccessSettings.Visibility = programSettingsVisibility;
             FeatureSettings.Visibility = programSettingsVisibility;
-            BatteryManagerButton.Visibility = canManageBattery ? Visibility.Visible : Visibility.Collapsed;
+            //BatteryManagerButton.Visibility = canManageBattery ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void SaveButton_Click(object sender, RoutedEventArgs e)
@@ -126,11 +126,6 @@ namespace TrayScanStandard.View
         {
             new PowerSettingWindows().ShowDialog();
 
-        }
-
-        private void BatteryManager_Click(object sender, RoutedEventArgs e)
-        {
-            MainWindow.NageTo<BatteryManager>();
         }
 
         //private void StationSetting_Click(object sender, RoutedEventArgs e)

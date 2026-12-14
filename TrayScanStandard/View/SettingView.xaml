@@ -77,10 +77,11 @@
                     <Button Width="200" Margin="0,10,0,0" HorizontalAlignment="Left"
                             Click="SetPower_Click">权限配置</Button>
                 </StackPanel>
-                <Button x:Name="BatteryManagerButton"
-                        Width="200" Margin="0,10,0,0" HorizontalAlignment="Left"
-                        Content="{x:Static lang:Resources.ManagementOfBatteryCellTypes}"
-                        Click="BatteryManager_Click"/>
+                <!--<Button x:Name="BatteryManagerButton"
+                        Width="200" Margin="0,10,0,0" 
+                        HorizontalAlignment="Left"
+                        Content="电芯种类管理"
+                        Click="BatteryManager_Click"/>-->
                 <!--<Button Width="100" Margin="0,10,0,0"  
         Click="StationSetting_Click">工位配置</Button>-->
                 <StackPanel x:Name="FeatureSettings">

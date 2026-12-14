@@ -68,6 +68,10 @@ namespace TrayScanStandard.View
             btn.IsEnabled = true;
 
         }
+        private void BatteryManager_Click(object sender, RoutedEventArgs e)
+        {
+            MainWindow.NageTo<BatteryManager>();
+        }
 
         private async void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

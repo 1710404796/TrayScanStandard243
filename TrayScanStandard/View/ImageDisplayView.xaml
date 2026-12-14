@@ -18,13 +18,13 @@
 
         <WrapPanel Grid.Row="0" Orientation="Horizontal">
             <StackPanel Orientation="Horizontal">
+
                 <TextBlock Margin="5,0,0,0"
                            VerticalAlignment="Center"
+                           Text="产品型号:"
                            Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                    产品型号：
                 </TextBlock>
-                <ComboBox Width="150"
-                          Margin="5"
+                <ComboBox Width="120" Margin="5"
                           VerticalAlignment="Center"
                           SelectionChanged="ComboBox_SelectionChanged"
                           SelectedItem="{Binding ViewModel.SelectBatteryInfo}"
@@ -35,32 +35,40 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+
+                <Button x:Name="BatteryManagerButton"
+                        Width="100" 
+                        Margin="5" 
+                        HorizontalAlignment="Left"
+                        Content="电芯种类管理"
+                        Click="BatteryManager_Click"/>
+
                 <Button x:Name="DelectBtn"
-                        Width="150"
+                        Width="100"
                         Margin="5"
                         IsEnabled="{Binding ViewModel.IsFree}"
-                        Click="DelectBtn_Click">
-                    扫码
-                </Button>
+                        Content="扫码"
+                        Click="DelectBtn_Click"/>
+
             </StackPanel>
-            <Button Width="150"
+            <Button Width="100"
                     Margin="5"
-                    Command="{Binding ViewModel.RefreshCommand}">
-                刷新(同步档位数据)
-            </Button>
-            <Button Width="150"
+                    Content="刷新(同步档位数据)"
+                    Command="{Binding ViewModel.RefreshCommand}"/>
+
+            <Button Width="100"
                     Margin="5"
                     Foreground="Red"
-                    Command="{Binding ViewModel.ResetCommand}">
-                重置此面板
-            </Button>
+                    Content="重置此面板"
+                    Command="{Binding ViewModel.ResetCommand}"/>
+
             <StackPanel Margin="10,0,0,0"
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
                 <Border Width="10" Height="10" BorderThickness="2" BorderBrush="Green"/>
                 <TextBlock Margin="5,0,0,0"
+                           Text="正常"
                            Foreground="{DynamicResource SystemControlPageTextBaseHighBrush}">
-                    正常
                 </TextBlock>
             </StackPanel>
         </WrapPanel>
@@ -76,9 +84,7 @@
                 <TabItem Header="虚拟界面">
                     <ScrollViewer HorizontalScrollBarVisibility="Auto">
                         <Viewbox  Width="1146">
-                            <czpallet:PalletView ClickAvaliable="False" x:Name="palletv">
-
-                            </czpallet:PalletView>
+                            <czpallet:PalletView ClickAvaliable="False" x:Name="palletv"/>
                         </Viewbox>
                         <!--<StackPanel Orientation="Vertical" Name="Pallet"> </StackPanel>-->
                     </ScrollViewer>
